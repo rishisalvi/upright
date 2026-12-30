@@ -4,7 +4,6 @@ import { tune } from '../shared/modes'
 import { describe } from '../shared/text'
 import { Calibrate } from './Calibrate'
 import { closeCamera, openCamera } from './camera'
-import { Cord } from './Cord'
 import { DeskDiagram, DeskGuide } from './Desk'
 import { HistoryCharts, HistoryPanel } from './History'
 import { ModePicker } from './ModeControls'
@@ -12,13 +11,12 @@ import { drawLandmarks } from './overlay'
 import { CameraStatus, Distance } from './parts'
 import { Settings } from './Settings'
 import { SignalList } from './SignalList'
-import { usePlumb } from './usePlumb'
+import { SpringGauge } from './Spring'
+import { useSproing } from './useSproing'
 
-/** Where Plumb kept calibrations before it ran in the background. */
-const OLD_KEY = 'plumb.v1'
 
 export function Live() {
-  const { view, frame } = usePlumb()
+  const { view, frame } = useSproing()
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [panel, setPanel] = useState<'status' | 'calibrate' | 'settings' | 'desk' | 'history'>('status')
@@ -55,17 +53,8 @@ export function Live() {
   }, [frame, overlay])
 
   useEffect(() => {
-    window.plumb.send({ type: 'calibrating', value: calibrating })
+    window.sproing.send({ type: 'calibrating', value: calibrating })
   }, [calibrating])
-
-  useEffect(() => {
-    const old = localStorage.getItem(OLD_KEY)
-    if (!view || !old) return
-    const { profiles = [], active = -1, cameraId = null } = JSON.parse(old) as Partial<Data>
-    // Forget the old copy only once the new one is known to hold it.
-    if (view.data.profiles.length || !profiles.length) localStorage.removeItem(OLD_KEY)
-    else update({ profiles, active, cameraId })
-  }, [view])
 
   if (!view) return null
   const { data, camera } = view
@@ -77,7 +66,8 @@ export function Live() {
   const score = frame?.reading?.score ?? null
 
   return (
-    <main>
+    <main className="device">
+      <b className="brand">sproing</b>
       <section className="stage" aria-label="Camera preview">
         {panel === 'desk' && seat && <DeskDiagram profile={seat} settings={data.settings} />}
         {panel === 'history' && <HistoryCharts history={view.history} />}
@@ -96,7 +86,7 @@ export function Live() {
         )}
       </section>
 
-      {panel === 'status' && <Cord score={score} profile={profile} />}
+      {panel === 'status' && <SpringGauge score={score} profile={profile} />}
 
       <section className="panel" data-wide={panel !== 'status'}>
         {calibrating ? (
@@ -118,11 +108,13 @@ export function Live() {
           <HistoryPanel history={view.history} onClose={() => setPanel('status')} />
         ) : (
           <>
-            <header aria-live="polite">
-              <h1>{title}</h1>
-              {!problem && <p>{detail}</p>}
-            </header>
-            <Distance frame={frame} profile={profile} />
+            <div className="lcd readout">
+              <header aria-live="polite">
+                <h1>{title}</h1>
+                {!problem && <p>{detail}</p>}
+              </header>
+              <Distance frame={frame} profile={profile} />
+            </div>
 
             <div className="actions">
               {live && (
@@ -133,7 +125,7 @@ export function Live() {
               {seat && <button onClick={() => setPanel('desk')}>Desk setup</button>}
               <button
                 onClick={() => {
-                  window.plumb.send({ type: 'ready' }) // for totals up to this moment
+                  window.sproing.send({ type: 'ready' }) // for totals up to this moment
                   setPanel('history')
                 }}
               >
@@ -144,7 +136,7 @@ export function Live() {
 
             {view.notificationsFailed && (
               <p className="hint" role="alert">
-                macOS did not show Plumb's last notification. Check System Settings, Notifications. The menu bar icon
+                macOS did not show Sproing's last notification. Check System Settings, Notifications. The menu bar icon
                 still changes.
               </p>
             )}
@@ -195,7 +187,7 @@ export function Live() {
                   className="plain"
                   onClick={() => {
                     if (confirm('Delete every calibration, setting and history total saved on this Mac?')) {
-                      window.plumb.send({ type: 'delete-all' })
+                      window.sproing.send({ type: 'delete-all' })
                     }
                   }}
                 >
@@ -223,4 +215,4 @@ export function Live() {
   )
 }
 
-const update = (data: Partial<Data>) => window.plumb.send({ type: 'update', data })
+const update = (data: Partial<Data>) => window.sproing.send({ type: 'update', data })

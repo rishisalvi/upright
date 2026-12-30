@@ -3,17 +3,18 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import path from 'node:path'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
+import { DEFAULT_SETTINGS } from '../src/shared/alerts'
 import type { Data } from '../src/shared/ipc'
 import { frameIn, launch, profile } from './launch'
 
-let plumb: Awaited<ReturnType<typeof launch>>
-let app: typeof plumb.app
-let windowNamed: typeof plumb.windowNamed
-let deliver: typeof plumb.deliver
+let sproing: Awaited<ReturnType<typeof launch>>
+let app: typeof sproing.app
+let windowNamed: typeof sproing.windowNamed
+let deliver: typeof sproing.deliver
 let server: Server
 let hits = 0
 
-const saved = () => JSON.parse(readFileSync(path.join(plumb.userData, 'plumb.json'), 'utf8')) as Data
+const saved = () => JSON.parse(readFileSync(path.join(sproing.userData, 'sproing.json'), 'utf8')) as Data
 const shown = () => app.evaluate(() => (globalThis as unknown as { shown: string[] }).shown)
 
 beforeAll(async () => {
@@ -22,8 +23,8 @@ beforeAll(async () => {
     res.setHeader('access-control-allow-origin', '*').end('reached')
   })
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
-  plumb = await launch()
-  ;({ app, windowNamed, deliver } = plumb)
+  sproing = await launch()
+  ;({ app, windowNamed, deliver } = sproing)
   await app.evaluate(({ Notification }) => {
     const g = globalThis as unknown as { shown: string[] }
     g.shown = []
@@ -34,12 +35,12 @@ beforeAll(async () => {
 }, 30_000)
 
 afterAll(async () => {
-  await plumb?.stop()
+  await sproing?.stop()
   server?.close()
 })
 
 test('uses the throwaway data folder', async () => {
-  expect(await app.evaluate(({ app }) => app.getPath('userData'))).toBe(plumb.userData)
+  expect(await app.evaluate(({ app }) => app.getPath('userData'))).toBe(sproing.userData)
 })
 
 test('opens the live view when uncalibrated, with the camera off', async () => {
@@ -106,22 +107,11 @@ test('a crashed detector comes back by itself', async () => {
   await live.getByText('Camera off', { exact: true }).waitFor()
 }, 30_000)
 
-test('carries over a calibration saved before Plumb ran in the background', async () => {
-  const live = await windowNamed('live')
-  await live.evaluate(
-    (old) => localStorage.setItem('plumb.v1', JSON.stringify(old)),
-    { profiles: [profile], active: 0, cameraId: null }
-  )
-  await live.reload()
-  await vi.waitFor(() => expect(saved().profiles).toEqual([profile]))
-  await vi.waitFor(async () => expect(await live.evaluate(() => localStorage.getItem('plumb.v1'))).toBeNull())
-})
-
-test('closing the live view keeps Plumb running and notifying', async () => {
+test('closing the live view keeps Sproing running and notifying', async () => {
   const live = await windowNamed('live')
   await deliver({
     type: 'update',
-    data: { on: true, settings: { ...saved().settings, delaySec: 0 } }
+    data: { on: true, profiles: [profile], active: 0, settings: { ...DEFAULT_SETTINGS, delaySec: 0 } }
   })
   await live.close()
 

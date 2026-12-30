@@ -20,7 +20,7 @@ import { MODES, rulesFor, tune, type Mode } from '../shared/modes'
 import { alertText, describe, moveText } from '../shared/text'
 import { isFullScreen } from './full-screen'
 import { openOverlay } from './overlay'
-import { deleteAll, loadData, loadHistory, saveData, saveHistory } from './store'
+import { deleteAll, loadData, loadHistory, saveData, saveHistory, moveIn } from './store'
 import { createTray, type TrayIcon } from './tray'
 import { startWatchdog } from './watchdog'
 
@@ -75,7 +75,7 @@ function lockDown() {
 
 function openWindow(page: string, options: Electron.BrowserWindowConstructorOptions) {
   const win = new BrowserWindow({
-    title: 'Plumb',
+    title: 'Sproing',
     show: false,
     ...options,
     webPreferences: {
@@ -115,8 +115,8 @@ function start() {
   const detector = openWindow('detector', { webPreferences: { backgroundThrottling: false } })
   const tray = createTray(
     () => openWindow('popover', {
-      width: 320,
-      height: 350,
+      width: 340,
+      height: 400,
       frame: false,
       resizable: false,
       minimizable: false,
@@ -463,8 +463,9 @@ function start() {
 }
 
 if (app.requestSingleInstanceLock()) {
+  moveIn()
   app.setActivationPolicy('accessory')
-  // Closing the live view leaves Plumb running in the menu bar.
+  // Closing the live view leaves Sproing running in the menu bar.
   app.on('window-all-closed', () => {})
   void app.whenReady().then(() => {
     lockDown()

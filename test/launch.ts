@@ -1,4 +1,4 @@
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { _electron, type Page } from 'playwright-core'
@@ -9,9 +9,12 @@ import { readSignals } from '../src/shared/signals'
 import type { State } from '../src/shared/tracker'
 import recorded from './portrait-landmarks.json'
 
-/** Starts Plumb on a fake camera and a throwaway folder, so tests never touch the real calibration. */
-export async function launch() {
-  const userData = realpathSync(mkdtempSync(path.join(tmpdir(), 'plumb-test-')))
+/** Starts Sproing on a fake camera and a throwaway folder, so tests never touch the real calibration. */
+export async function launch(prepare?: (folder: string) => void) {
+  const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'sproing-test-')))
+  const userData = path.join(folder, 'Sproing')
+  mkdirSync(userData)
+  prepare?.(folder)
   const app = await _electron.launch({
     executablePath: path.resolve('dist/test/Electron.app/Contents/MacOS/Electron'),
     args: ['.', `--user-data-dir=${userData}`, '--use-fake-device-for-media-stream']
@@ -35,7 +38,7 @@ export async function launch() {
       }, message),
     async stop() {
       await app.close().catch(() => {})
-      rmSync(userData, { recursive: true, force: true })
+      rmSync(folder, { recursive: true, force: true })
     }
   }
 }

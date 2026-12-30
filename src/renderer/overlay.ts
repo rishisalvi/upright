@@ -16,9 +16,9 @@ export function drawLandmarks(canvas: HTMLCanvasElement, landmarks: Landmarks | 
   const ctx = canvas.getContext('2d')!
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   if (!landmarks) return
-  // Same shape as the video, so CSS crops both identically.
-  const height = (canvas.height = 960)
-  const width = (canvas.width = height * landmarks.aspect)
+  // Same shape as the video, so CSS crops both identically. Small, so the lines come out as chunky pixels.
+  const height = (canvas.height = 240)
+  const width = (canvas.width = Math.round(height * landmarks.aspect))
 
   const stroke = (points: Landmarks['face'], lines: { start: number; end: number }[]) => {
     if (!points) return
@@ -31,7 +31,7 @@ export function drawLandmarks(canvas: HTMLCanvasElement, landmarks: Landmarks | 
     ctx.stroke()
   }
   // Dark under light, so the lines read on any background.
-  for (const [color, thickness] of [['#1b2a52', 5], ['#c9d8ff', 2]] as const) {
+  for (const [color, thickness] of [['#14261c', 4], ['#ff8a4a', 1.5]] as const) {
     ctx.strokeStyle = color
     ctx.lineWidth = thickness
     stroke(landmarks.face, FACE_LINES)

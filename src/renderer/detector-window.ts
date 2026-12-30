@@ -18,7 +18,7 @@ async function report(status: CameraStatus, id: string | null = null) {
   const devices = (await navigator.mediaDevices.enumerateDevices())
     .filter((d) => d.kind === 'videoinput' && d.deviceId)
     .map((d) => ({ id: d.deviceId, label: d.label }))
-  if (mine === run) window.plumb.send({ type: 'camera', camera: { status, id, devices } satisfies Camera })
+  if (mine === run) window.sproing.send({ type: 'camera', camera: { status, id, devices } satisfies Camera })
 }
 
 async function restart() {
@@ -63,7 +63,7 @@ async function restart() {
         const landmarks = selectPerson(detection, profile?.anchor ?? null)
         const signals = readSignals(landmarks)
         const reading = tracker?.push(performance.now(), signals) ?? null
-        window.plumb.send({
+        window.sproing.send({
           type: 'frame',
           frame: { signals, reading, landmarks: config.landmarks ? landmarks : null, ms }
         })
@@ -82,7 +82,7 @@ async function restart() {
   }
 }
 
-window.plumb.on('detect', (next) => {
+window.sproing.on('detect', (next) => {
   const changed = next.on !== config.on || next.cameraId !== config.cameraId
   config = next
   if (changed) void restart()

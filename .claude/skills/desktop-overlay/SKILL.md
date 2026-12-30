@@ -53,10 +53,10 @@ Calm, sleek, small. Dark and light themes, keyboard navigation, reduced motion. 
 
 ## Running from source
 
-- `npm start` opens `dist/dev/Plumb.app`, a locally signed copy of Electron. macOS refuses notifications from unsigned apps, and from apps in temp folders.
+- `npm start` opens `dist/dev/Sproing.app`, a locally signed copy of Electron. macOS refuses notifications from unsigned apps, and from apps in temp folders.
 - Tests run `dist/test/Electron.app`, a background-only copy, with a throwaway `--user-data-dir`. Never test against the real data folder.
 - The main process owns state, storage, alerts and tray. A hidden `#detector` window owns the camera and scoring; `#live` and `#popover` only display.
-- Lock rules live in `src/shared/lock.ts` and run on a main-process timer. `src/main/watchdog.ts` ends Plumb if its main thread freezes while locked.
+- Lock rules live in `src/shared/lock.ts` and run on a main-process timer. `src/main/watchdog.ts` ends Sproing if its main thread freezes while locked.
 - Tests must never disturb the user: no visible window, Dock or menu bar icon, notification, dialog or focus change. Launch the app for checks only through `test/launch.ts`.
 - Windows disappear one by one while quitting. Timers and messages must check `quitting` before touching them.
 - Mode rules are in `src/shared/modes.ts`. Game mode finds full-screen apps from window sizes, which needs no permission.

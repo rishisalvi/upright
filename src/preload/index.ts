@@ -9,4 +9,4 @@ const bridge: Bridge = {
     return () => ipcRenderer.off(channel, handler)
   }
 }
-contextBridge.exposeInMainWorld('plumb', bridge)
+contextBridge.exposeInMainWorld('sproing', bridge)

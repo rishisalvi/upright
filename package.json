@@ -1,11 +1,12 @@
 {
-  "name": "plumb",
-  "productName": "Plumb",
+  "name": "sproing",
+  "productName": "Sproing",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "out/main/index.js",
   "devDependencies": {
+    "@fontsource/jersey-10": "^6.0.0",
     "@mediapipe/tasks-vision": "^1.5.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
@@ -30,5 +31,5 @@
     "dist": "electron-vite build && electron-builder --mac"
   },
   "description": "Posture coach for the menu bar",
-  "author": "Plumb"
+  "author": "Sproing"
 }

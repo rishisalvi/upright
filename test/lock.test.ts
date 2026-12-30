@@ -3,39 +3,39 @@ import { DEFAULT_SETTINGS, type Reaction } from '../src/shared/alerts'
 import type { State } from '../src/shared/tracker'
 import { frameIn, launch, profile } from './launch'
 
-/** Each test gets its own Plumb, watching, calibrated and silent, so they can run side by side. */
+/** Each test gets its own Sproing, watching, calibrated and silent, so they can run side by side. */
 async function start() {
-  const plumb = await launch()
+  const sproing = await launch()
   const reasons: string[] = []
-  plumb.app.on('console', (m) => {
+  sproing.app.on('console', (m) => {
     const why = m.text().match(/^Unlocked: (\w+)/)?.[1]
     if (why) reasons.push(why)
   })
-  await (await plumb.windowNamed('detector')).waitForLoadState()
+  await (await sproing.windowNamed('detector')).waitForLoadState()
   // The tests speak for the detector, so the real one must be silent.
-  await plumb.app.evaluate(async ({ BrowserWindow }) => {
+  await sproing.app.evaluate(async ({ BrowserWindow }) => {
     const all = BrowserWindow.getAllWindows()
     await all.find((w) => w.webContents.getURL().endsWith('#detector'))!.loadURL('about:blank')
     all.find((w) => w.webContents.getURL().endsWith('#live'))?.close()
   })
-  await plumb.deliver({ type: 'update', data: { on: true, profiles: [profile], active: 0 } })
-  await plumb.deliver({ type: 'camera', camera: { status: 'on', id: 'gone', devices: [] } })
+  await sproing.deliver({ type: 'update', data: { on: true, profiles: [profile], active: 0 } })
+  await sproing.deliver({ type: 'camera', camera: { status: 'on', id: 'gone', devices: [] } })
 
   const overlays = () =>
-    plumb.app.evaluate(({ BrowserWindow }) =>
+    sproing.app.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
         .filter((w) => w.webContents.getURL().endsWith('#lock'))
         .map((w) => ({ bounds: w.getBounds(), top: w.isAlwaysOnTop(), everywhere: w.isVisibleOnAllWorkspaces() }))
     )
-  const frame = (state: State) => plumb.deliver({ type: 'frame', frame: frameIn(state) })
+  const frame = (state: State) => sproing.deliver({ type: 'frame', frame: frameIn(state) })
   const react = (slouching: Reaction) =>
-    plumb.deliver({
+    sproing.deliver({
       type: 'update',
       data: { settings: { ...DEFAULT_SETTINGS, delaySec: 0, reactions: { slouching, too_close: 'off' } } }
     })
 
   return {
-    ...plumb,
+    ...sproing,
     overlays,
     frame,
     react,
@@ -49,7 +49,7 @@ async function start() {
     },
     /** Sends a frame every 200 ms, like a working detector. */
     keepSending: (state: State) =>
-      plumb.app.evaluate(({ ipcMain }, f) => {
+      sproing.app.evaluate(({ ipcMain }, f) => {
         const g = globalThis as unknown as { sending?: NodeJS.Timeout }
         clearInterval(g.sending)
         g.sending = setInterval(
@@ -58,7 +58,7 @@ async function start() {
         )
       }, frameIn(state)),
     key: (type: 'keyDown' | 'keyUp') =>
-      plumb.app.evaluate(({ BrowserWindow }, type) => {
+      sproing.app.evaluate(({ BrowserWindow }, type) => {
         BrowserWindow.getAllWindows()
           .find((w) => w.webContents.getURL().endsWith('#lock'))!
           .webContents.sendInputEvent({ type, keyCode: 'Escape' })
@@ -69,9 +69,9 @@ async function start() {
     }
   }
 }
-type Plumb = Awaited<ReturnType<typeof start>>
+type Sproing = Awaited<ReturnType<typeof start>>
 
-const it = test.extend<{ p: Plumb }>({
+const it = test.extend<{ p: Sproing }>({
   p: async ({}, use) => {
     const p = await start()
     await use(p)
@@ -117,7 +117,7 @@ it('Esc still works when the lock page itself has frozen', async ({ p }) => {
   await p.released('escape')
 }, 20_000)
 
-const CAUSES: [string, (p: Plumb) => Promise<unknown>][] = [
+const CAUSES: [string, (p: Sproing) => Promise<unknown>][] = [
   ['away', (p) => p.frame('away')],
   ['low_confidence', (p) => p.frame('low_confidence')],
   ['camera', (p) => p.deliver({ type: 'camera', camera: { status: 'disconnected', id: null, devices: [] } })],
@@ -154,7 +154,7 @@ it('quitting works while locked', async ({ p }) => {
   expect(await exited).toBe(0)
 }, 20_000)
 
-it('if Plumb itself freezes while locked, it is ended', async ({ p }) => {
+it('if Sproing itself freezes while locked, it is ended', async ({ p }) => {
   await p.lock()
   const exited = new Promise((done) => p.app.process().once('exit', (_code, signal) => done(signal)))
   void p.app.evaluate(() => { setTimeout(() => { for (;;); }, 0) }).catch(() => {})

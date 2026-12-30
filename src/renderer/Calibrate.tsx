@@ -124,7 +124,7 @@ export function Calibrate({ cameraId, previous, signals, onSave, onCancel }: Pro
     return (
       <div className="calibrate">
         <h1 ref={heading} tabIndex={-1}>
-          {problems.length ? 'Not clear enough yet' : 'Plumb knows your posture'}
+          {problems.length ? 'Not clear enough yet' : 'Sproing knows your posture'}
         </h1>
         {problems.length ? (
           <>
@@ -137,7 +137,7 @@ export function Calibrate({ cameraId, previous, signals, onSave, onCancel }: Pro
           <>
             <p>
               Your usual distance is {profile.measured ? '' : 'about '}
-              {Math.round(profile.distanceCm)} cm. Plumb will call it too close under {Math.round(profile.tooCloseCm)} cm.
+              {Math.round(profile.distanceCm)} cm. Sproing will call it too close under {Math.round(profile.tooCloseCm)} cm.
             </p>
             {noShoulders && <p>Your shoulders did not help tell the poses apart, so slouch readings will be less certain.</p>}
             <p>Recalibrate if you change the tilt of your screen.</p>
@@ -170,7 +170,7 @@ export function Calibrate({ cameraId, previous, signals, onSave, onCancel }: Pro
       </h1>
       <p>{pose.text}</p>
       <div className="recorder" data-phase={phase.name} role="status">
-        {phase.name === 'idle' && lost && 'Plumb lost sight of you. Get your face in the picture and try again.'}
+        {phase.name === 'idle' && lost && 'Sproing lost sight of you. Get your face in the picture and try again.'}
         {phase.name === 'ready' && 'Get into position'}
         {phase.name === 'recording' && 'Recording, hold still'}
         {phase.name !== 'idle' && <i key={phase.name} />}

@@ -8,11 +8,11 @@ import { frameIn, launch, profile } from './launch'
 const settings = { ...DEFAULT_SETTINGS, delaySec: 0, cooldownSec: 0 }
 
 async function start() {
-  const plumb = await launch()
-  const live = await plumb.windowNamed('live')
+  const sproing = await launch()
+  const live = await sproing.windowNamed('live')
   await live.getByText('Camera off', { exact: true }).waitFor()
-  await (await plumb.windowNamed('detector')).waitForLoadState()
-  await plumb.app.evaluate(async ({ BrowserWindow, Notification }) => {
+  await (await sproing.windowNamed('detector')).waitForLoadState()
+  await sproing.app.evaluate(async ({ BrowserWindow, Notification }) => {
     const g = globalThis as unknown as { shown: string[] }
     g.shown = []
     Notification.prototype.show = function () {
@@ -21,20 +21,20 @@ async function start() {
     // The tests speak for the detector, so the real one must be silent.
     await BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#detector'))!.loadURL('about:blank')
   })
-  const file = (name: string) => path.join(plumb.userData, name)
-  const set = (data: Partial<Data>) => plumb.deliver({ type: 'update', data })
+  const file = (name: string) => path.join(sproing.userData, name)
+  const set = (data: Partial<Data>) => sproing.deliver({ type: 'update', data })
   await set({ on: true, profiles: [profile], active: 0, settings })
-  await plumb.deliver({ type: 'camera', camera: { status: 'on', id: 'gone', devices: [] } })
+  await sproing.deliver({ type: 'camera', camera: { status: 'on', id: 'gone', devices: [] } })
   return {
-    ...plumb,
+    ...sproing,
     live,
     set,
     file,
-    saved: () => JSON.parse(readFileSync(file('plumb.json'), 'utf8')) as Data,
-    slouch: () => plumb.deliver({ type: 'frame', frame: frameIn('slouching') }),
-    shown: () => plumb.app.evaluate(() => (globalThis as unknown as { shown: string[] }).shown),
+    saved: () => JSON.parse(readFileSync(file('sproing.json'), 'utf8')) as Data,
+    slouch: () => sproing.deliver({ type: 'frame', frame: frameIn('slouching') }),
+    shown: () => sproing.app.evaluate(() => (globalThis as unknown as { shown: string[] }).shown),
     fullScreen: (value: boolean) =>
-      plumb.app.evaluate((_e, v) => void ((globalThis as { fullScreen?: boolean }).fullScreen = v), value)
+      sproing.app.evaluate((_e, v) => void ((globalThis as { fullScreen?: boolean }).fullScreen = v), value)
   }
 }
 const it = test.extend<{ p: Awaited<ReturnType<typeof start>> }>({
@@ -101,9 +101,9 @@ it('history is saved on quitting and holds only totals', async ({ p }) => {
 }, 20_000)
 
 it('delete removes everything', async ({ p }) => {
-  expect(existsSync(p.file('plumb.json'))).toBe(true)
+  expect(existsSync(p.file('sproing.json'))).toBe(true)
   await p.deliver({ type: 'delete-all' })
-  for (const name of ['plumb.json', 'history.json']) expect(existsSync(p.file(name))).toBe(false)
+  for (const name of ['sproing.json', 'history.json']) expect(existsSync(p.file(name))).toBe(false)
 }, 20_000)
 
 it('the desk guide turns your numbers into an instruction', async ({ p }) => {

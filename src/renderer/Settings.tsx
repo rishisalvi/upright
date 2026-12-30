@@ -3,6 +3,7 @@ import type { Reaction, Settings as Values, Trigger } from '../shared/alerts'
 import { STRONG_CM, type Profile } from '../shared/calibration'
 import type { View } from '../shared/ipc'
 import { Field } from './Desk'
+import { ForceToggle } from './ModeControls'
 import { NotificationsBlocked } from './parts'
 
 const REACTIONS: [Reaction, string][] = [
@@ -73,6 +74,11 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
           It also ends by itself after 2 minutes, or if Upright loses sight of you.
         </p>
       )}
+      <ForceToggle data={view.data} />
+      <p className="hint">
+        Shows a pop-up instead of notifications. It stays on top of your other windows until you fix your posture, but
+        you can keep working and drag it aside. Off in Game and Meeting modes.
+      </p>
       {choice('delaySec', 'React after', [
         [5, '5 seconds'],
         [10, '10 seconds'],

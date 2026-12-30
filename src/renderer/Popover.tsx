@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { isPaused, seats } from '../shared/ipc'
 import { tune } from '../shared/modes'
 import { describe } from '../shared/text'
-import { ModePicker, PauseButton, SnoozePicker } from './ModeControls'
+import { ForceToggle, ModePicker, PauseButton, SnoozePicker } from './ModeControls'
 import { CameraStatus, Distance, NotificationsBlocked } from './parts'
 import { Spring } from './Spring'
 import { useUpright } from './useUpright'
@@ -34,6 +34,7 @@ export function Popover() {
       <CameraStatus status={camera.status} />
       <ModePicker data={data} />
       {!isPaused(data) && <SnoozePicker />}
+      <ForceToggle data={data} />
       {view.notificationsFailed && <NotificationsBlocked />}
       <div className="actions">
         <PauseButton data={data} primary />

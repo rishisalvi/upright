@@ -17,12 +17,12 @@ export function rulesFor(mode: Mode, settings: Settings): Settings {
     case 'work':
       return settings
     case 'game':
-      if (settings.gameLock) return settings
-      return { ...settings, reactions: cap((r) => (r === 'lock' || r === 'escalate' ? 'notify' : r)) }
+      if (settings.gameLock) return { ...settings, force: false }
+      return { ...settings, force: false, reactions: cap((r) => (r === 'lock' || r === 'escalate' ? 'notify' : r)) }
     case 'tv':
       return { ...settings, delaySec: Math.max(settings.delaySec, TV_DELAY_SEC) }
     case 'meeting':
-      return { ...settings, reactions: cap((r) => (r === 'off' ? 'off' : 'nudge')), reminderMin: 0 }
+      return { ...settings, reactions: cap((r) => (r === 'off' ? 'off' : 'nudge')), force: false, reminderMin: 0 }
   }
 }
 

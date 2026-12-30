@@ -13,10 +13,13 @@ Upright watches how you sit through your webcam and compares you with your own g
 
 - **Notices slouching and leaning in.** The menu bar icon turns orange right away. After 10 seconds you get a notification.
 - **Reacts the way you choose.** For each problem: nothing, the icon only, a notification, or a full-screen lock.
+- **Force mode, if you want it.** A pop-up stays on top of your other windows until you fix your posture. You can keep working and drag it aside. Turn it on or off from the menu bar.
 - **Always lets you out of the lock.** Sit well for 3 seconds, or hold Esc for 3 seconds. It also ends by itself after 2 minutes.
 - **Knows when to be quiet.** Work, Game, TV and Meeting modes, plus snooze.
 - **Helps you set up your desk,** using OSHA's workstation guidance.
 - **Reminds you to move** every 30 minutes, if you like.
+
+<p align="center"><img src="docs/force-mode.png" width="480" alt="Force mode pop-up: a squashed spring says Lift your head and let your shoulders drop. I will go away once you do."></p>
 
 | Light | Dark |
 |---|---|
@@ -28,7 +31,19 @@ Upright watches how you sit through your webcam and compares you with your own g
 
 ## Install
 
-You need a Mac with Apple silicon. Upright was built and tested on macOS 15. There is no download yet, so build it with [Node.js](https://nodejs.org) 24:
+You need a Mac with Apple silicon (M1 or later). Upright was built and tested on macOS 15.
+
+1. Download the `.dmg` from the [latest release](https://github.com/rishisalvi/upright/releases/latest).
+2. Open it and drag Upright to Applications.
+3. Open Upright. macOS will refuse the first time, because the app is not signed with a paid Apple developer certificate and Apple has not checked it.
+4. If you are happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only do this once per version.
+5. Allow the camera and notifications, then click **Calibrate**.
+
+No alerts? Go to **Settings > Send a test**.
+
+### Or build it yourself
+
+This avoids the warning. It needs [Node.js](https://nodejs.org) 24:
 
 ```sh
 git clone https://github.com/rishisalvi/upright.git
@@ -37,9 +52,7 @@ npm ci
 npm run dist
 ```
 
-Open the `.dmg` in `dist/installer`, drag Upright to Applications and open it from there. Allow the camera and notifications when macOS asks, then click **Calibrate**.
-
-No alerts? Go to **Settings > Send a test**.
+The `.dmg` is then in `dist/installer`.
 
 ## Privacy
 

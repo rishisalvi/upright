@@ -206,6 +206,10 @@ figcaption span { font: 12px/1.2 Geneva, Verdana, sans-serif; color: var(--quiet
 .popover h1 { font-size: 34px; }
 .popover .actions { flex-wrap: nowrap; justify-content: space-between; margin-top: auto; }
 
+.popup { padding: 22px; -webkit-app-region: drag; user-select: none; cursor: default; }
+.popup h1 { font-size: 36px; }
+.popup p { font-size: 14px; }
+
 .recorder { min-height: 52px; font: 22px/1 var(--pixel); }
 .recorder i { display: block; height: 14px; margin-top: 8px; background: var(--mark); animation: fill 5s steps(20); transform-origin: left; }
 .recorder[data-phase='ready'] i { background: var(--quiet); animation: fill 3s steps(12); }

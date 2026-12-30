@@ -7,6 +7,7 @@ import {
   Notification,
   powerMonitor,
   protocol,
+  screen,
   session,
   shell,
   systemPreferences
@@ -109,6 +110,7 @@ function start() {
   let notificationsFailed = false
   let live: BrowserWindow | null = null
   let alert: Notification | null = null
+  let popup: BrowserWindow | null = null
   let lock: { rules: Lock; overlay: ReturnType<typeof openOverlay>; stop: () => void } | null = null
   const alerter = new Alerter()
   const reminder = new MoveReminder()
@@ -117,7 +119,7 @@ function start() {
   const tray = createTray(
     () => openWindow('popover', {
       width: 340,
-      height: 420,
+      height: 450,
       frame: false,
       resizable: false,
       minimizable: false,
@@ -213,6 +215,7 @@ function start() {
   function publish() {
     const mayLock = Object.values(rules().reactions).some((r) => r === 'lock' || r === 'escalate')
     if (!watching() || calibrating || !mayLock) releaseIf('paused')
+    if (!watching() || calibrating || !rules().force) closePopup()
     const view: View = {
       data,
       camera,
@@ -223,6 +226,7 @@ function start() {
     }
     send(live, 'view', view)
     send(tray.popover, 'view', view)
+    send(popup, 'view', view)
     send(detector, 'detect', {
       on: watching(),
       cameraId: data.cameraId,
@@ -286,6 +290,8 @@ function start() {
   // Slow housekeeping: ending a snooze, delivering what a game held back, saving history.
   setInterval(async () => {
     if (quitting) return
+    // No news of your posture, so nothing would ever close it.
+    if (popup && Date.now() - lastFrameAt > 3000) closePopup()
     if (data.snoozeUntil !== null && Date.now() >= data.snoozeUntil) update({ snoozeUntil: null })
     if (queue.size && !(await inFullScreenGame()) && !quitting) {
       const waiting = [...queue]
@@ -316,7 +322,38 @@ function start() {
     return notification
   }
 
+  /** Stays above other windows but never takes focus or blocks them. */
+  function showPopup() {
+    if (popup) return
+    const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    const [width, height] = [480, 250]
+    const win = openWindow('popup', {
+      width,
+      height,
+      x: Math.round(workArea.x + (workArea.width - width) / 2),
+      y: Math.round(workArea.y + (workArea.height - height) / 3),
+      frame: false,
+      resizable: false,
+      minimizable: false,
+      closable: false,
+      fullscreenable: false,
+      focusable: false,
+      skipTaskbar: true
+    })
+    popup = win
+    win.setAlwaysOnTop(true, 'screen-saver')
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
+    win.webContents.on('render-process-gone', closePopup)
+    win.once('ready-to-show', () => TESTING || win.showInactive())
+  }
+
+  function closePopup() {
+    popup?.destroy()
+    popup = null
+  }
+
   function clearAlert() {
+    closePopup()
     queue.delete('alert')
     // Left up for a while: sitting up straight away should not snatch it from under your eyes.
     const old = alert
@@ -343,7 +380,8 @@ function start() {
       } else {
         const out = alerter.push(at, reading.state, settings)
         if (!out.nudge) clearAlert()
-        if (out.act === 'notify') deliver('alert', alertText(out.nudge!, reading, profile))
+        else if (settings.force) showPopup()
+        if (out.act === 'notify' && !settings.force) deliver('alert', alertText(out.nudge!, reading, profile))
         if (out.act === 'lock') lockScreen()
       }
     } else clearAlert()
@@ -353,6 +391,7 @@ function start() {
       deliver('move', moveText(reminderMin))
     }
     send(live, 'frame', frame)
+    send(popup, 'frame', frame)
     if (tray.popover.isVisible()) send(tray.popover, 'frame', frame)
     refreshTray()
   }
@@ -390,6 +429,7 @@ function start() {
     switch (message.type) {
       case 'ready':
         sendLock()
+        send(popup, 'frame', frame)
         return publish()
       case 'update':
         return update(message.data)
@@ -460,6 +500,7 @@ function start() {
   // Overlays cannot be closed, which would otherwise cancel quitting.
   app.on('before-quit', () => {
     releaseIf('quit')
+    closePopup()
     quitting = true
     if (lastFrameAt) saveHistory(history)
   })

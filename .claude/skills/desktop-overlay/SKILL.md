@@ -12,6 +12,7 @@ description: Reactions, lock screen, release paths, modes, tray and Electron sec
 - Notify: system notification that says what to fix, such as "Sit back about 10 cm"
 - Lock: full-screen overlay on every display until 3 s of held good posture
 - Escalate: Notify, then Lock if not corrected within 30 s
+- Force mode (one switch, off by default): a pop-up replaces notifications and stays until posture is good. It never takes focus or blocks input, closes when the user leaves, detection stops or the camera is off, and is off in Game and Meeting.
 
 ## Lock screen
 

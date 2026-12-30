@@ -51,3 +51,16 @@ export function PauseButton({ data, primary }: { data: Data; primary?: boolean }
     </button>
   )
 }
+
+export function ForceToggle({ data: { settings } }: { data: Data }) {
+  return (
+    <label className="row">
+      Force mode
+      <input
+        type="checkbox"
+        checked={settings.force}
+        onChange={(e) => update({ settings: { ...settings, force: e.target.checked } })}
+      />
+    </label>
+  )
+}

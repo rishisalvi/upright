@@ -25,6 +25,10 @@ describe('modes', () => {
     expect(rules.reactions).toEqual({ slouching: 'nudge', too_close: 'off' })
     expect(rules.reminderMin).toBe(0)
   })
+  test('force mode stays out of games and meetings', () => {
+    const force = (['work', 'tv', 'game', 'meeting'] as const).map((m) => rulesFor(m, using('lock', { force: true, gameLock: true })).force)
+    expect(force).toEqual([true, true, false, false])
+  })
   test('TV waits longer, but never shortens a longer wait', () => {
     expect(rulesFor('tv', using('notify')).delaySec).toBe(60)
     expect(rulesFor('tv', using('notify', { delaySec: 90 })).delaySec).toBe(90)

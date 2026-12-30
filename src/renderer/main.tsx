@@ -18,6 +18,8 @@ if (page === 'detector') {
   const Page =
     page === 'lock'
       ? (await import('./LockScreen')).LockScreen
+      : page === 'popup'
+        ? (await import('./Popup')).Popup
       : page === 'popover'
         ? (await import('./Popover')).Popover
         : (await import('./Live')).Live

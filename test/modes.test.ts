@@ -3,6 +3,7 @@ import path from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from '../src/shared/alerts'
 import type { Data } from '../src/shared/ipc'
+import type { State } from '../src/shared/tracker'
 import { frameIn, launch, profile } from './launch'
 
 const settings = { ...DEFAULT_SETTINGS, delaySec: 0, cooldownSec: 0 }
@@ -99,6 +100,59 @@ it('history is saved on quitting and holds only totals', async ({ p }) => {
   expect(hour![0]).toBe(0)
   expect(hour![1]).toBeGreaterThan(0.5)
 }, 20_000)
+
+it('force mode keeps a pop-up open until posture is good, and never takes focus', async ({ p }) => {
+  const popup = () => p.find('popup')
+  const open = () => vi.waitFor(() => popup() ?? Promise.reject(new Error('no pop-up')), 5000)
+  const closed = () => vi.waitFor(() => expect(popup()).toBeUndefined(), 12_000)
+  const say = (state: State) => p.deliver({ type: 'frame', frame: frameIn(state) })
+  await say('slouching')
+  expect(popup()).toBeUndefined() // off by default
+  expect(await p.shown()).toEqual([SLOUCH])
+
+  await p.live.getByRole('button', { name: 'Settings' }).click()
+  await p.live.getByLabel('Force mode').click()
+  await vi.waitFor(() => expect(p.saved().settings.force).toBe(true))
+  await say('slouching')
+  const page = await open()
+  await page.getByRole('heading', { name: 'Lift your head and let your shoulders drop' }).waitFor()
+  await say('slouching')
+  expect(popup()).toBe(page)
+  expect(await p.shown()).toEqual([SLOUCH]) // no notification on top
+  expect(
+    await p.app.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#popup'))!
+      return [win.isFocusable(), win.isAlwaysOnTop()]
+    })
+  ).toEqual([false, true])
+  await say('good')
+  await closed()
+
+  // Every other way it must go away
+  const ways: (() => Promise<unknown>)[] = [
+    () => say('away'),
+    () => p.set({ settings: { ...settings, force: false } }),
+    () => p.set({ mode: 'meeting' }),
+    () => p.set({ on: false }),
+    () => p.deliver({ type: 'camera', camera: { status: 'busy', id: 'gone', devices: [] } }),
+    async () => {} // the detector falls silent
+  ]
+  for (const way of ways) {
+    await p.set({ on: true, mode: 'work', settings: { ...settings, force: true } })
+    await p.deliver({ type: 'camera', camera: { status: 'on', id: 'gone', devices: [] } })
+    await say('slouching')
+    await open()
+    await way()
+    await closed()
+  }
+
+  await p.set({ settings: { ...settings, force: true } })
+  await say('slouching')
+  await open()
+  const exited = new Promise((done) => p.app.process().once('exit', done))
+  await p.app.evaluate(({ app }) => app.quit()).catch(() => {})
+  expect(await exited).toBe(0) // it does not hold up quitting
+}, 60_000)
 
 it('delete removes everything', async ({ p }) => {
   expect(existsSync(p.file('upright.json'))).toBe(true)

@@ -5,6 +5,8 @@ export type Reaction = 'off' | 'nudge' | 'notify' | 'lock' | 'escalate'
 
 export interface Settings {
   reactions: Record<Trigger, Reaction>
+  /** Force mode: a pop-up in place of notifications, which stays until posture is good again. */
+  force: boolean
   /** Continuous bad posture before anything happens. */
   delaySec: number
   /** Least time between two notifications or locks for the same trigger. */
@@ -26,6 +28,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   reactions: { slouching: 'notify', too_close: 'notify' },
+  force: false,
   delaySec: 10,
   cooldownSec: 120,
   reminderMin: 30,

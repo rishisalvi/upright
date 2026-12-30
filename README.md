@@ -1,6 +1,7 @@
 <p align="center"><img src="resources/icon/icon.png" width="128" alt=""></p>
 <h1 align="center">Upright</h1>
 <p align="center">A posture coach for the Mac menu bar, starring an 8-bit spring that squashes when you slouch.</p>
+<p align="center"><a href="https://github.com/rishisalvi/upright/releases/latest"><b>Download for Mac</b></a></p>
 
 <p align="center">
   <img src="docs/sitting-well.png" width="300" alt="Menu bar panel: the spring stands tall and smiles. It says Sitting well, 60 cm from the screen.">
@@ -39,7 +40,7 @@ You need a Mac with Apple silicon (M1 or later). Upright was built and tested on
 4. If you are happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only do this once per version.
 5. Allow the camera and notifications, then click **Calibrate**.
 
-No alerts? Go to **Settings > Send a test**.
+**To update,** quit Upright from its menu bar icon first, then drag the new version to Applications and choose **Replace**. Your calibration and settings stay.
 
 ### Or build it yourself
 
@@ -53,6 +54,20 @@ npm run dist
 ```
 
 The `.dmg` is then in `dist/installer`.
+
+## Using it
+
+**Calibrate well.** Upright is only as good as the postures you show it.
+
+- For "Sit well", sit the way you comfortably do all day, not extra straight.
+- For "Now slouch", sink all the way down.
+- Recalibrate if you change the tilt of your screen or move your chair.
+
+**Use the menu bar.** Click the spring to pause, snooze, change modes or switch Force mode on. Closing the main window does not stop Upright.
+
+**Force mode** replaces notifications with the pop-up, which appears once you have slouched or leaned in for 10 seconds. It closes when you sit well, walk away or pause, and it stays off in Game and Meeting modes. If it will not go away, turn off Force mode from the menu bar, then recalibrate.
+
+**No notifications?** Go to **Settings > Send a test**. If macOS is blocking them, Upright shows you where to allow them.
 
 ## Privacy
 

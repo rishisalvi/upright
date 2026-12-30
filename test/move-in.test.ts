@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { EMPTY } from '../src/shared/ipc'
 import { launch, profile } from './launch'
 
-test.for(['Sproing', 'Plumb'])('the first launch brings a calibration along from %s, and delete removes both copies', async (name) => {
+test.for(['Sproing', 'Plumb'])('the first launch brings a calibration along from %s, and delete removes both copies', { timeout: 30_000 }, async (name) => {
   let old = ''
   const salt = { electron: { media: { device_id_salt: 'old-salt' } } }
   const s = await launch((folder) => {
@@ -32,4 +32,4 @@ test.for(['Sproing', 'Plumb'])('the first launch brings a calibration along from
   } finally {
     await s.stop()
   }
-}, 30_000)
+})

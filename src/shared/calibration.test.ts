@@ -147,7 +147,15 @@ describe('tracker', () => {
     let at = 5000
     while (tracker.push(at, slouched).state !== 'slouching') at += 333
     expect(at).toBeLessThanOrEqual(6500)
+    expect(tracker.settled).toBe(true)
+
+    // Sitting up again is noticed just as fast.
+    for (let i = 0; i < 4; i++) tracker.push((at += 1000), slouched)
+    const up = (at += 1000)
+    expect(tracker.push(at, good).state).toBe('slouching')
     expect(tracker.settled).toBe(false)
+    while (tracker.push(at, good).state !== 'good') at += 333
+    expect(at - up).toBeLessThanOrEqual(1500)
   })
 
   test('between the two limits it keeps its current state', () => {

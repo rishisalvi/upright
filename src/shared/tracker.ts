@@ -19,14 +19,14 @@ export class Tracker {
   #samples: { at: number; score: number | null; distanceCm: number | null; causes: Feature[] }[] = []
   #slouching = false
   #close = false
-  #suspicious = false
+  #settled = true
   #last: Reading = { state: 'away', score: null, distanceCm: null, causes: [] }
 
   constructor(readonly profile: Profile) {}
 
-  /** Nothing is wrong and the newest frame does not hint otherwise, so checking less often loses nothing. */
+  /** The newest frame agrees with the current state, good or bad, so checking less often loses nothing. */
   get settled() {
-    return !this.#slouching && !this.#close && !this.#suspicious
+    return this.#settled
   }
 
   push(at: number, signals: Signals): Reading {
@@ -34,15 +34,14 @@ export class Tracker {
     if (signals.confidence === 'none') {
       // A dropped frame is not an absence: hold the last reading until the window empties.
       if (this.#samples.length) return this.#last
-      this.#slouching = this.#close = this.#suspicious = false
+      this.#slouching = this.#close = false
+      this.#settled = true
       return (this.#last = { state: 'away', score: null, distanceCm: null, causes: [] })
     }
 
     const { profile } = this
     const slouch = scoreSlouch(profile, signals)
     const sample = { at, score: slouch?.score ?? null, distanceCm: distance(profile, signals), causes: slouch?.causes ?? [] }
-    this.#suspicious =
-      (sample.score ?? 0) >= profile.slouchLeave || (sample.distanceCm ?? Infinity) < profile.tooCloseCm
     // After slow checks the last one stands for the frames skipped, so a single odd frame still cannot win the median.
     const before = this.#samples.at(-1)
     if (before) {
@@ -56,10 +55,13 @@ export class Tracker {
     const score = smooth('score')
     const distanceCm = smooth('distanceCm')
 
-    this.#slouching =
+    const slouches = (score: number | null) =>
       score !== null && score >= (this.#slouching ? profile.slouchLeave : profile.slouchEnter)
-    this.#close =
-      distanceCm !== null && distanceCm < profile.tooCloseCm + (this.#close ? LEAVE_CLOSE_CM : 0)
+    const isClose = (cm: number | null) =>
+      cm !== null && cm < profile.tooCloseCm + (this.#close ? LEAVE_CLOSE_CM : 0)
+    this.#slouching = slouches(score)
+    this.#close = isClose(distanceCm)
+    this.#settled = slouches(sample.score) === this.#slouching && isClose(sample.distanceCm) === this.#close
 
     const state = this.#close
       ? 'too_close'

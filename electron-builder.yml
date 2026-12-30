@@ -1,0 +1,41 @@
+appId: com.plumb.app
+productName: Plumb
+directories:
+  output: dist/installer
+files:
+  - out/**
+  - resources/tray/*.png
+extraResources:
+  - from: node_modules/@mediapipe/tasks-vision
+    to: licenses/mediapipe
+    filter: [LICENSE, NOTICE]
+# Other programs could otherwise run their own code as Plumb and borrow its camera permission.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  grantFileProtocolExtraPrivileges: false
+mac:
+  icon: resources/icon/icon.png
+  category: public.app-category.healthcare-fitness
+  target:
+    - target: dmg
+      arch: arm64
+  # No Apple developer certificate, so signed for this Mac only.
+  identity: '-'
+  hardenedRuntime: false
+  extendInfo:
+    # Starts in the menu bar without a flash in the Dock.
+    LSUIElement: true
+    NSCameraUsageDescription: Plumb watches your posture. Video stays on this Mac and is never saved.
+    # Electron adds these by default; Plumb uses none of them.
+    NSAudioCaptureUsageDescription: null
+    NSMicrophoneUsageDescription: null
+    NSBluetoothAlwaysUsageDescription: null
+    NSBluetoothPeripheralUsageDescription: null
+dmg:
+  title: Plumb
+  writeUpdateInfo: false
+publish: null

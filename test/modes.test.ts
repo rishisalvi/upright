@@ -1,0 +1,130 @@
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { expect, test, vi } from 'vitest'
+import { DEFAULT_SETTINGS } from '../src/shared/alerts'
+import type { Data } from '../src/shared/ipc'
+import { frameIn, launch, profile } from './launch'
+
+const settings = { ...DEFAULT_SETTINGS, delaySec: 0, cooldownSec: 0 }
+
+async function start() {
+  const plumb = await launch()
+  const live = await plumb.windowNamed('live')
+  await live.getByText('Camera off', { exact: true }).waitFor()
+  await (await plumb.windowNamed('detector')).waitForLoadState()
+  await plumb.app.evaluate(async ({ BrowserWindow, Notification }) => {
+    const g = globalThis as unknown as { shown: string[] }
+    g.shown = []
+    Notification.prototype.show = function () {
+      g.shown.push(this.title)
+    }
+    // The tests speak for the detector, so the real one must be silent.
+    await BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('#detector'))!.loadURL('about:blank')
+  })
+  const file = (name: string) => path.join(plumb.userData, name)
+  const set = (data: Partial<Data>) => plumb.deliver({ type: 'update', data })
+  await set({ on: true, profiles: [profile], active: 0, settings })
+  await plumb.deliver({ type: 'camera', camera: { status: 'on', id: 'gone', devices: [] } })
+  return {
+    ...plumb,
+    live,
+    set,
+    file,
+    saved: () => JSON.parse(readFileSync(file('plumb.json'), 'utf8')) as Data,
+    slouch: () => plumb.deliver({ type: 'frame', frame: frameIn('slouching') }),
+    shown: () => plumb.app.evaluate(() => (globalThis as unknown as { shown: string[] }).shown),
+    fullScreen: (value: boolean) =>
+      plumb.app.evaluate((_e, v) => void ((globalThis as { fullScreen?: boolean }).fullScreen = v), value)
+  }
+}
+const it = test.extend<{ p: Awaited<ReturnType<typeof start>> }>({
+  p: async ({}, use) => {
+    const p = await start()
+    await use(p)
+    await p.stop()
+  }
+}).concurrent
+
+const SLOUCH = 'You have been slouching'
+
+it('meeting mode never notifies, work mode does', async ({ p }) => {
+  await p.set({ mode: 'meeting' })
+  await p.slouch()
+  expect(await p.shown()).toEqual([])
+  await p.set({ mode: 'work' })
+  await p.slouch()
+  expect(await p.shown()).toEqual([SLOUCH])
+}, 20_000)
+
+it('game mode holds a notification until the game leaves full screen', async ({ p }) => {
+  await p.fullScreen(true)
+  await p.set({ mode: 'game' })
+  await p.slouch()
+  await new Promise((r) => setTimeout(r, 5500))
+  expect(await p.shown()).toEqual([])
+  await p.fullScreen(false)
+  await vi.waitFor(async () => expect(await p.shown()).toEqual([SLOUCH]), 7000)
+}, 30_000)
+
+it('game mode forgets a held alert once posture is good', async ({ p }) => {
+  await p.fullScreen(true)
+  await p.set({ mode: 'game' })
+  await p.slouch()
+  await p.deliver({ type: 'frame', frame: frameIn('good') })
+  await p.fullScreen(false)
+  await new Promise((r) => setTimeout(r, 6000))
+  expect(await p.shown()).toEqual([])
+}, 30_000)
+
+it('snooze turns the camera off, then coaching resumes by itself', async ({ p }) => {
+  const title = p.live.getByRole('heading', { level: 1 })
+  await p.set({ snoozeUntil: Date.now() + 2000 })
+  await p.deliver({ type: 'camera', camera: { status: 'off', id: null, devices: [] } })
+  await vi.waitFor(async () => expect(await title.innerText()).toBe('Snoozed'))
+  await p.slouch()
+  expect(await p.shown()).toEqual([])
+  await vi.waitFor(() => expect(p.saved().snoozeUntil).toBeNull(), 9000)
+  expect(p.saved().on).toBe(true)
+}, 30_000)
+
+it('history is saved on quitting and holds only totals', async ({ p }) => {
+  for (let i = 0; i < 4; i++) {
+    await p.slouch()
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  await p.app.close()
+  const [day] = Object.values(JSON.parse(readFileSync(p.file('history.json'), 'utf8')) as object)
+  const [hour] = Object.values(day as Record<string, number[]>)
+  expect(hour).toHaveLength(3)
+  expect(hour![0]).toBe(0)
+  expect(hour![1]).toBeGreaterThan(0.5)
+}, 20_000)
+
+it('delete removes everything', async ({ p }) => {
+  expect(existsSync(p.file('plumb.json'))).toBe(true)
+  await p.deliver({ type: 'delete-all' })
+  for (const name of ['plumb.json', 'history.json']) expect(existsSync(p.file(name))).toBe(false)
+}, 20_000)
+
+it('the desk guide turns your numbers into an instruction', async ({ p }) => {
+  await p.live.getByRole('button', { name: 'Desk setup' }).click()
+  await p.live.getByRole('heading', { name: 'Set up your desk' }).waitFor()
+  await p.live.getByLabel('Eyes above desk').fill('45')
+  await p.live.getByLabel('Screen top above desk').fill('20')
+  await p.live.getByLabel('Height of the screen itself').focus()
+  await p.live.getByRole('heading', { name: 'Raise screen 13 cm' }).waitFor()
+  await p.live.getByLabel('Eyes above desk').fill('500') // out of range, so not saved
+  await p.live.getByLabel('Screen top above desk').focus()
+  expect(p.saved().profiles[0]).toMatchObject({ eyeHeightCm: 45, screenTopCm: 20 })
+}, 20_000)
+
+it('a hotkey can be recorded and cleared', async ({ p }) => {
+  await p.live.getByRole('button', { name: 'Settings' }).click()
+  const button = p.live.getByRole('button', { name: /^Next mode/ })
+  await button.click()
+  await button.press('Control+Alt+KeyJ')
+  await vi.waitFor(() => expect(p.saved().settings.hotkeys.mode).toBe('Control+Alt+J'))
+  await button.click()
+  await button.press('Backspace')
+  await vi.waitFor(() => expect(p.saved().settings.hotkeys.mode).toBe(''))
+}, 20_000)

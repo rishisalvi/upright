@@ -1,0 +1,34 @@
+{
+  "name": "plumb",
+  "productName": "Plumb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "build": "electron-vite build",
+    "start": "electron-vite build && sh scripts/start.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src",
+    "test:app": "electron-vite build && vitest run test/",
+    "dist": "electron-vite build && electron-builder --mac"
+  },
+  "description": "Posture coach for the menu bar",
+  "author": "Plumb"
+}

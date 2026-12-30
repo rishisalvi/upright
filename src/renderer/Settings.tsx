@@ -132,7 +132,7 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
           />
         </div>
       )}
-      {check('Low power, checks once a second', settings.lowPower, (lowPower) => set({ lowPower }))}
+      {check('Low power, checks once a second even while you slouch', settings.lowPower, (lowPower) => set({ lowPower }))}
 
       <h2>Movement</h2>
       {choice('reminderMin', 'Remind me to move', [

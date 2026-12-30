@@ -129,6 +129,27 @@ describe('tracker', () => {
     expect(new Set(play(good, 3))).toEqual(new Set(['good']))
   })
 
+  test('checking once a second, one odd frame changes nothing but asks for a closer look', () => {
+    const tracker = new Tracker(profile)
+    for (let at = 0; at <= 4000; at += 1000) tracker.push(at, good)
+    expect(tracker.settled).toBe(true)
+    for (const odd of [slouched, close]) {
+      expect(tracker.push(5000, odd).state).toBe('good')
+      expect(tracker.settled).toBe(false)
+      expect(tracker.push(5333, good).state).toBe('good')
+      expect(tracker.settled).toBe(true)
+    }
+  })
+
+  test('a slouch that starts between slow checks is caught within the smoothing window', () => {
+    const tracker = new Tracker(profile)
+    for (let at = 0; at <= 4000; at += 1000) tracker.push(at, good)
+    let at = 5000
+    while (tracker.push(at, slouched).state !== 'slouching') at += 333
+    expect(at).toBeLessThanOrEqual(6500)
+    expect(tracker.settled).toBe(false)
+  })
+
   test('between the two limits it keeps its current state', () => {
     const between = readSignals(pose({ sink: SLOUCH.sink * 0.5, jut: 1.05 }))
     const s = scoreSlouch(profile, between)!.score

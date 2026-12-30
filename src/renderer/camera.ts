@@ -14,13 +14,13 @@ const PROBLEMS: Record<string, CameraProblem> = {
   AbortError: 'busy'
 }
 
-export async function openCamera(deviceId: string | null): Promise<MediaStream> {
+export async function openCamera(deviceId: string | null, frameRate = 15): Promise<MediaStream> {
   try {
     return await navigator.mediaDevices.getUserMedia({
       video: {
         width: { ideal: 640 },
         height: { ideal: 480 },
-        frameRate: { ideal: 15 },
+        frameRate: { ideal: frameRate },
         ...(deviceId && { deviceId: { exact: deviceId } })
       }
     })

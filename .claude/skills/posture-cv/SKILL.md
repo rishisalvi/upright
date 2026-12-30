@@ -50,7 +50,7 @@ Rolling the chair back must not count as slouching: use ratios. Shoulders out of
 ## Running
 
 - Hidden window, `backgroundThrottling: false`, timer-driven, never requestAnimationFrame.
-- 3 fps normally, up to 10 while locked. Under 5% average total CPU; measure all app processes and report the real figure.
+- In the background: 1 check a second while posture is good, 3 as soon as a frame looks off, camera at 5 fps. 3 checks with the window open or uncalibrated, 10 while locked, camera at 15 fps. Under 5% average total CPU; measure all app processes and report the real figure.
 - Pause stops every camera track.
 - Never save frames. Tests use recorded landmark data, not video.
 

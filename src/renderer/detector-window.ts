@@ -8,10 +8,18 @@ const RETRY_MS = 10_000
 
 let config: DetectorConfig = { on: false, cameraId: null, profile: null, fps: 3, landmarks: false }
 let tracker: Tracker | null = null
+let track: MediaStreamTrack | null = null
 let release = () => {}
 let retry: ReturnType<typeof setTimeout> | undefined
 /** Changes on every restart, so work started for an older one can tell it is stale. */
 let run = 0
+
+/** Pictures per second from the camera. In the background, few more than get checked. */
+const cameraRate = () => (config.landmarks || config.fps > 3 ? 15 : 5)
+
+function setCameraRate() {
+  track?.applyConstraints({ ...track.getConstraints(), frameRate: { ideal: cameraRate() } }).catch(console.error)
+}
 
 async function report(status: CameraStatus, id: string | null = null) {
   const mine = run
@@ -28,6 +36,7 @@ async function restart() {
   release()
   release = () => {}
   tracker = null
+  track = null
   if (!config.on) return report('off')
   await report('starting')
 
@@ -41,10 +50,12 @@ async function restart() {
     if (status !== 'denied') retry = setTimeout(restart, RETRY_MS)
   }
   try {
-    const stream = await openCamera(config.cameraId)
+    const rate = cameraRate()
+    const stream = await openCamera(config.cameraId, rate)
     if (mine !== run) return closeCamera(stream)
     release = () => closeCamera(stream)
-    const track = stream.getVideoTracks()[0]!
+    track = stream.getVideoTracks()[0]!
+    if (rate !== cameraRate()) setCameraRate()
     track.addEventListener('ended', () => fail(new CameraError('disconnected')))
 
     const video = document.createElement('video')
@@ -53,7 +64,7 @@ async function restart() {
     await video.play()
     const stop = await startDetection(
       video,
-      () => config.fps,
+      () => (config.fps === 3 && !config.landmarks && tracker?.settled ? 1 : config.fps),
       (detection, ms) => {
         const { profile } = config
         // Compared by value, because every message brings a fresh copy.
@@ -84,8 +95,10 @@ async function restart() {
 
 window.upright.on('detect', (next) => {
   const changed = next.on !== config.on || next.cameraId !== config.cameraId
+  const before = cameraRate()
   config = next
   if (changed) void restart()
+  else if (cameraRate() !== before) setCameraRate()
 })
 navigator.mediaDevices.addEventListener('devicechange', () => {
   if (retry && config.on) void restart()

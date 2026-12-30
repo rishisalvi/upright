@@ -48,7 +48,8 @@ export async function startDetection(
     try {
       const start = performance.now()
       const f = face.detectForVideo(video, start)
-      const p = pose.detectForVideo(video, start)
+      // A body without a face is never used.
+      const poses = f.faceLandmarks.length ? pose.detectForVideo(video, start).landmarks : []
       onFrame(
         {
           aspect: video.videoWidth / video.videoHeight,
@@ -56,7 +57,7 @@ export async function startDetection(
             points,
             matrix: f.facialTransformationMatrixes[i]?.data ?? null
           })),
-          poses: p.landmarks
+          poses
         },
         performance.now() - start
       )

@@ -9,10 +9,10 @@ import { readSignals } from '../src/shared/signals'
 import type { State } from '../src/shared/tracker'
 import recorded from './portrait-landmarks.json'
 
-/** Starts Sproing on a fake camera and a throwaway folder, so tests never touch the real calibration. */
+/** Starts Upright on a fake camera and a throwaway folder, so tests never touch the real calibration. */
 export async function launch(prepare?: (folder: string) => void) {
-  const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'sproing-test-')))
-  const userData = path.join(folder, 'Sproing')
+  const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'upright-test-')))
+  const userData = path.join(folder, 'Upright')
   mkdirSync(userData)
   prepare?.(folder)
   const app = await _electron.launch({

@@ -5,12 +5,12 @@ import { describe } from '../shared/text'
 import { ModePicker, PauseButton, SnoozePicker } from './ModeControls'
 import { CameraStatus, Distance } from './parts'
 import { Spring } from './Spring'
-import { useSproing } from './useSproing'
+import { useUpright } from './useUpright'
 
 export function Popover() {
-  const { view, frame } = useSproing()
+  const { view, frame } = useUpright()
   useEffect(() => {
-    const close = (e: KeyboardEvent) => e.key === 'Escape' && window.sproing.send({ type: 'close-popover' })
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && window.upright.send({ type: 'close-popover' })
     addEventListener('keydown', close)
     return () => removeEventListener('keydown', close)
   }, [])
@@ -36,8 +36,8 @@ export function Popover() {
       {!isPaused(data) && <SnoozePicker />}
       <div className="actions">
         <PauseButton data={data} primary />
-        <button onClick={() => window.sproing.send({ type: 'open-live' })}>Open Sproing</button>
-        <button onClick={() => window.sproing.send({ type: 'quit' })}>Quit</button>
+        <button onClick={() => window.upright.send({ type: 'open-live' })}>Open Upright</button>
+        <button onClick={() => window.upright.send({ type: 'quit' })}>Quit</button>
       </div>
     </main>
   )

@@ -1,5 +1,5 @@
-appId: com.sproing.app
-productName: Sproing
+appId: com.upright.app
+productName: Upright
 directories:
   output: dist/installer
 files:
@@ -11,7 +11,7 @@ extraResources:
     filter: [LICENSE, NOTICE]
   - from: node_modules/@fontsource/jersey-10/LICENSE
     to: licenses/jersey-10/LICENSE
-# Other programs could otherwise run their own code as Sproing and borrow its camera permission.
+# Other programs could otherwise run their own code as Upright and borrow its camera permission.
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false
@@ -31,13 +31,13 @@ mac:
   extendInfo:
     # Starts in the menu bar without a flash in the Dock.
     LSUIElement: true
-    NSCameraUsageDescription: Sproing watches your posture. Video stays on this Mac and is never saved.
-    # Electron adds these by default; Sproing uses none of them.
+    NSCameraUsageDescription: Upright watches your posture. Video stays on this Mac and is never saved.
+    # Electron adds these by default; Upright uses none of them.
     NSAudioCaptureUsageDescription: null
     NSMicrophoneUsageDescription: null
     NSBluetoothAlwaysUsageDescription: null
     NSBluetoothPeripheralUsageDescription: null
 dmg:
-  title: Sproing
+  title: Upright
   writeUpdateInfo: false
 publish: null

@@ -9,7 +9,7 @@ export default function setup() {
   try {
     execFileSync('cp', ['-Rc', 'node_modules/electron/dist/Electron.app', app])
     execFileSync('plutil', ['-replace', 'LSUIElement', '-bool', 'true', `${app}/Contents/Info.plist`])
-    execFileSync('plutil', ['-replace', 'CFBundleIdentifier', '-string', 'com.sproing.test', `${app}/Contents/Info.plist`])
+    execFileSync('plutil', ['-replace', 'CFBundleIdentifier', '-string', 'com.upright.test', `${app}/Contents/Info.plist`])
     execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'ignore' })
   } catch (error) {
     rmSync('dist/test', { recursive: true, force: true })

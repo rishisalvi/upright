@@ -7,14 +7,14 @@ import { DEFAULT_SETTINGS } from '../src/shared/alerts'
 import type { Data } from '../src/shared/ipc'
 import { frameIn, launch, profile } from './launch'
 
-let sproing: Awaited<ReturnType<typeof launch>>
-let app: typeof sproing.app
-let windowNamed: typeof sproing.windowNamed
-let deliver: typeof sproing.deliver
+let upright: Awaited<ReturnType<typeof launch>>
+let app: typeof upright.app
+let windowNamed: typeof upright.windowNamed
+let deliver: typeof upright.deliver
 let server: Server
 let hits = 0
 
-const saved = () => JSON.parse(readFileSync(path.join(sproing.userData, 'sproing.json'), 'utf8')) as Data
+const saved = () => JSON.parse(readFileSync(path.join(upright.userData, 'upright.json'), 'utf8')) as Data
 const shown = () => app.evaluate(() => (globalThis as unknown as { shown: string[] }).shown)
 
 beforeAll(async () => {
@@ -23,8 +23,8 @@ beforeAll(async () => {
     res.setHeader('access-control-allow-origin', '*').end('reached')
   })
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
-  sproing = await launch()
-  ;({ app, windowNamed, deliver } = sproing)
+  upright = await launch()
+  ;({ app, windowNamed, deliver } = upright)
   await app.evaluate(({ Notification }) => {
     const g = globalThis as unknown as { shown: string[] }
     g.shown = []
@@ -35,12 +35,12 @@ beforeAll(async () => {
 }, 30_000)
 
 afterAll(async () => {
-  await sproing?.stop()
+  await upright?.stop()
   server?.close()
 })
 
 test('uses the throwaway data folder', async () => {
-  expect(await app.evaluate(({ app }) => app.getPath('userData'))).toBe(sproing.userData)
+  expect(await app.evaluate(({ app }) => app.getPath('userData'))).toBe(upright.userData)
 })
 
 test('opens the live view when uncalibrated, with the camera off', async () => {
@@ -107,7 +107,7 @@ test('a crashed detector comes back by itself', async () => {
   await live.getByText('Camera off', { exact: true }).waitFor()
 }, 30_000)
 
-test('closing the live view keeps Sproing running and notifying', async () => {
+test('closing the live view keeps Upright running and notifying', async () => {
   const live = await windowNamed('live')
   await deliver({
     type: 'update',

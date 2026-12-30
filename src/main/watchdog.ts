@@ -8,7 +8,7 @@ parentPort.on('message', () => { missed = 0 })
 setInterval(() => { if (++missed >= 5) process.kill(process.pid, 'SIGKILL') }, 1000)`
 
 /**
- * While a lock is up, ends Sproing if its main thread freezes for about 5 seconds. Nothing inside a frozen
+ * While a lock is up, ends Upright if its main thread freezes for about 5 seconds. Nothing inside a frozen
  * app could remove the overlay, but macOS removes every window of a process that is gone.
  */
 export function startWatchdog(): () => void {

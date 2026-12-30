@@ -9,4 +9,4 @@ const bridge: Bridge = {
     return () => ipcRenderer.off(channel, handler)
   }
 }
-contextBridge.exposeInMainWorld('sproing', bridge)
+contextBridge.exposeInMainWorld('upright', bridge)

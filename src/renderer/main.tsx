@@ -5,7 +5,7 @@ import './style.css'
 
 declare global {
   interface Window {
-    sproing: Bridge
+    upright: Bridge
   }
 }
 
@@ -13,7 +13,7 @@ const page = location.hash.slice(1)
 document.body.dataset.page = page
 if (page === 'detector') {
   await import('./detector-window')
-  window.sproing.send({ type: 'ready' })
+  window.upright.send({ type: 'ready' })
 } else {
   const Page =
     page === 'lock'

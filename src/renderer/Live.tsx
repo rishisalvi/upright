@@ -12,11 +12,11 @@ import { CameraStatus, Distance } from './parts'
 import { Settings } from './Settings'
 import { SignalList } from './SignalList'
 import { SpringGauge } from './Spring'
-import { useSproing } from './useSproing'
+import { useUpright } from './useUpright'
 
 
 export function Live() {
-  const { view, frame } = useSproing()
+  const { view, frame } = useUpright()
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [panel, setPanel] = useState<'status' | 'calibrate' | 'settings' | 'desk' | 'history'>('status')
@@ -53,7 +53,7 @@ export function Live() {
   }, [frame, overlay])
 
   useEffect(() => {
-    window.sproing.send({ type: 'calibrating', value: calibrating })
+    window.upright.send({ type: 'calibrating', value: calibrating })
   }, [calibrating])
 
   if (!view) return null
@@ -67,7 +67,7 @@ export function Live() {
 
   return (
     <main className="device">
-      <b className="brand">sproing</b>
+      <b className="brand">upright</b>
       <section className="stage" aria-label="Camera preview">
         {panel === 'desk' && seat && <DeskDiagram profile={seat} settings={data.settings} />}
         {panel === 'history' && <HistoryCharts history={view.history} />}
@@ -125,7 +125,7 @@ export function Live() {
               {seat && <button onClick={() => setPanel('desk')}>Desk setup</button>}
               <button
                 onClick={() => {
-                  window.sproing.send({ type: 'ready' }) // for totals up to this moment
+                  window.upright.send({ type: 'ready' }) // for totals up to this moment
                   setPanel('history')
                 }}
               >
@@ -136,7 +136,7 @@ export function Live() {
 
             {view.notificationsFailed && (
               <p className="hint" role="alert">
-                macOS did not show Sproing's last notification. Check System Settings, Notifications. The menu bar icon
+                macOS did not show Upright's last notification. Check System Settings, Notifications. The menu bar icon
                 still changes.
               </p>
             )}
@@ -187,7 +187,7 @@ export function Live() {
                   className="plain"
                   onClick={() => {
                     if (confirm('Delete every calibration, setting and history total saved on this Mac?')) {
-                      window.sproing.send({ type: 'delete-all' })
+                      window.upright.send({ type: 'delete-all' })
                     }
                   }}
                 >
@@ -215,4 +215,4 @@ export function Live() {
   )
 }
 
-const update = (data: Partial<Data>) => window.sproing.send({ type: 'update', data })
+const update = (data: Partial<Data>) => window.upright.send({ type: 'update', data })

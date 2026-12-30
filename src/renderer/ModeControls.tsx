@@ -1,7 +1,7 @@
 import { isPaused, togglePause, type Data } from '../shared/ipc'
 import { MODES, tomorrow, type Mode } from '../shared/modes'
 
-const update = (data: Partial<Data>) => window.sproing.send({ type: 'update', data })
+const update = (data: Partial<Data>) => window.upright.send({ type: 'update', data })
 
 export function ModePicker({ data }: { data: Data }) {
   return (

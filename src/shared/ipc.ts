@@ -8,7 +8,7 @@ import type { Reading } from './tracker'
 export type CameraProblem = 'denied' | 'missing' | 'busy' | 'disconnected' | 'failed'
 export type CameraStatus = 'off' | 'starting' | 'on' | CameraProblem
 
-/** Everything Sproing stores. */
+/** Everything Upright stores. */
 export interface Data {
   /** Whether the user wants coaching on. Sleep and screen lock pause it without changing this. */
   on: boolean

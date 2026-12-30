@@ -75,7 +75,7 @@ function lockDown() {
 
 function openWindow(page: string, options: Electron.BrowserWindowConstructorOptions) {
   const win = new BrowserWindow({
-    title: 'Sproing',
+    title: 'Upright',
     show: false,
     ...options,
     webPreferences: {
@@ -465,7 +465,7 @@ function start() {
 if (app.requestSingleInstanceLock()) {
   moveIn()
   app.setActivationPolicy('accessory')
-  // Closing the live view leaves Sproing running in the menu bar.
+  // Closing the live view leaves Upright running in the menu bar.
   app.on('window-all-closed', () => {})
   void app.whenReady().then(() => {
     lockDown()

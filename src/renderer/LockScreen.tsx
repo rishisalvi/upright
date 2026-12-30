@@ -12,8 +12,8 @@ export function LockScreen() {
   const [lock, setLock] = useState<LockView | null>(null)
   const [frame, setFrame] = useState<Frame | null>(null)
   useEffect(() => {
-    const stop = [window.sproing.on('lock', setLock), window.sproing.on('frame', setFrame)]
-    window.sproing.send({ type: 'ready' })
+    const stop = [window.upright.on('lock', setLock), window.upright.on('frame', setFrame)]
+    window.upright.send({ type: 'ready' })
     return () => stop.forEach((off) => off())
   }, [])
 

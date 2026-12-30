@@ -19,7 +19,7 @@ const TRIGGERS: [Trigger, string][] = [
 export function Settings({ view, profile, onClose }: { view: View; profile: Profile | null; onClose: () => void }) {
   const { settings } = view.data
   const set = (change: Partial<Values>) =>
-    window.sproing.send({ type: 'update', data: { settings: { ...settings, ...change } } })
+    window.upright.send({ type: 'update', data: { settings: { ...settings, ...change } } })
 
   const choice = <K extends 'delaySec' | 'cooldownSec' | 'reminderMin' | 'sensitivity'>(
     key: K,
@@ -69,7 +69,7 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
       {TRIGGERS.some(([t]) => ['lock', 'escalate'].includes(settings.reactions[t])) && (
         <p className="hint">
           The lock covers every display until you sit well for 3 seconds. Hold Esc for 3 seconds to get out at any time.
-          It also ends by itself after 2 minutes, or if Sproing loses sight of you.
+          It also ends by itself after 2 minutes, or if Upright loses sight of you.
         </p>
       )}
       {choice('delaySec', 'React after', [
@@ -100,14 +100,14 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
             value={Math.round(profile.tooCloseCm)}
             min={25}
             max={150}
-            onSave={(tooCloseCm) => window.sproing.send({ type: 'edit-profile', change: { tooCloseCm } })}
+            onSave={(tooCloseCm) => window.upright.send({ type: 'edit-profile', change: { tooCloseCm } })}
           />
           <Field
             label="Much too close under"
             value={profile.strongCm ?? STRONG_CM}
             min={20}
             max={150}
-            onSave={(strongCm) => window.sproing.send({ type: 'edit-profile', change: { strongCm } })}
+            onSave={(strongCm) => window.upright.send({ type: 'edit-profile', change: { strongCm } })}
           />
         </div>
       )}
@@ -122,7 +122,7 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
         [60, 'Every hour']
       ])}
       <p className="hint">
-        No single posture is proven best, and moving often has better support. The 30 minutes is Sproing's choice, not a
+        No single posture is proven best, and moving often has better support. The 30 minutes is Upright's choice, not a
         medical rule.
       </p>
 
@@ -158,7 +158,7 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
         <>
           <h2>Startup</h2>
           {check('Open when I log in', view.launchAtLogin, (value) =>
-            window.sproing.send({ type: 'launch-at-login', value })
+            window.upright.send({ type: 'launch-at-login', value })
           )}
         </>
       )}

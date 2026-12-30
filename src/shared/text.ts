@@ -5,11 +5,11 @@ import type { Reading } from './tracker'
 
 const PROBLEM: Record<CameraProblem, string> = {
   denied:
-    'macOS is blocking the camera. Allow it in System Settings, Privacy & Security, Camera. If you started Sproing from a terminal or editor, allow that app. Then restart Sproing.',
-  missing: 'Sproing cannot find the camera. Connect it or choose another. Sproing keeps checking.',
-  busy: 'Another app is using the camera. Sproing keeps checking and starts again when it is free.',
-  disconnected: 'The camera was disconnected. Sproing starts again when it is back.',
-  failed: 'The camera or detection stopped working. Sproing is trying again.'
+    'macOS is blocking the camera. Allow it in System Settings, Privacy & Security, Camera. If you started Upright from a terminal or editor, allow that app. Then restart Upright.',
+  missing: 'Upright cannot find the camera. Connect it or choose another. Upright keeps checking.',
+  busy: 'Another app is using the camera. Upright keeps checking and starts again when it is free.',
+  disconnected: 'The camera was disconnected. Upright starts again when it is back.',
+  failed: 'The camera or detection stopped working. Upright is trying again.'
 }
 
 const CAUSE: Record<Feature, string> = {
@@ -69,7 +69,7 @@ export function describe(
   if (!profile || !reading) {
     return signals.confidence === 'none'
       ? { title: 'No one in view', detail: 'Sit so your face and shoulders are in the picture.' }
-      : { title: 'Not calibrated', detail: 'Sproing compares you with your own posture, so it needs to see it first.' }
+      : { title: 'Not calibrated', detail: 'Upright compares you with your own posture, so it needs to see it first.' }
   }
   switch (reading.state) {
     case 'too_close':
@@ -91,7 +91,7 @@ export function describe(
             : 'Your shoulders are out of view, so this is less certain.'
       }
     case 'away':
-      return { title: 'No one in view', detail: 'Sproing picks up again when you are back.' }
+      return { title: 'No one in view', detail: 'Upright picks up again when you are back.' }
     default:
       return { title: 'Hard to tell', detail: 'Sit so your face and shoulders are in the picture.' }
   }

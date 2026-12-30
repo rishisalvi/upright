@@ -1,9 +1,9 @@
 #!/bin/sh
-# Opens Sproing from source. macOS only shows notifications from a signed app it can identify,
-# so this runs a locally signed copy of Electron named Sproing.
+# Opens Upright from source. macOS only shows notifications from a signed app it can identify,
+# so this runs a locally signed copy of Electron named Upright.
 set -e
 cd "$(dirname "$0")/.."
-app=dist/dev/Sproing.app
+app=dist/dev/Upright.app
 version=$(cat node_modules/electron/dist/version)
 
 # Signing again would make macOS ask for the camera again, so only do it for a new Electron.
@@ -12,9 +12,9 @@ if [ ! -d "$app" ] || [ "$(cat dist/dev/version 2>/dev/null)" != "$version" ]; t
   mkdir -p dist/dev
   cp -Rc node_modules/electron/dist/Electron.app "$app"
   plist="$app/Contents/Info.plist"
-  plutil -replace CFBundleIdentifier -string com.sproing.dev "$plist"
-  plutil -replace CFBundleDisplayName -string Sproing "$plist"
-  plutil -replace NSCameraUsageDescription -string "Sproing watches your posture. Video stays on this Mac and is never saved." "$plist"
+  plutil -replace CFBundleIdentifier -string com.upright.dev "$plist"
+  plutil -replace CFBundleDisplayName -string Upright "$plist"
+  plutil -replace NSCameraUsageDescription -string "Upright watches your posture. Video stays on this Mac and is never saved." "$plist"
   codesign --force --deep --sign - "$app"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
   echo "$version" > dist/dev/version

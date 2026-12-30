@@ -1,6 +1,6 @@
 {
-  "name": "sproing",
-  "productName": "Sproing",
+  "name": "upright",
+  "productName": "Upright",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -31,5 +31,5 @@
     "dist": "electron-vite build && electron-builder --mac"
   },
   "description": "Posture coach for the menu bar",
-  "author": "Sproing"
+  "author": "Upright"
 }

@@ -84,8 +84,8 @@ export function DeskGuide({ profile, settings, onClose }: Props & { onClose: () 
   const { raiseCm, least, most } = advice
   const move = distanceAdvice(profile.distanceCm)
   const set = (change: Partial<Settings>) =>
-    window.sproing.send({ type: 'update', data: { settings: { ...settings, ...change } } })
-  const setProfile = (change: Partial<Profile>) => window.sproing.send({ type: 'edit-profile', change })
+    window.upright.send({ type: 'update', data: { settings: { ...settings, ...change } } })
+  const setProfile = (change: Partial<Profile>) => window.upright.send({ type: 'edit-profile', change })
 
   return (
     <div className="guide">

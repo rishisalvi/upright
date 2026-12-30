@@ -73,9 +73,9 @@ export function createTray(
           click: () => update({ mode })
         })),
         { type: 'separator' },
-        { label: 'Open Sproing', click: open },
+        { label: 'Open Upright', click: open },
         { type: 'separator' },
-        { label: 'Quit Sproing', click: () => app.quit() }
+        { label: 'Quit Upright', click: () => app.quit() }
       ])
     )
   )
@@ -92,7 +92,7 @@ export function createTray(
       if (shown === icon + title || tray?.isDestroyed()) return
       shown = icon + title
       tray?.setImage(image(icon))
-      tray?.setToolTip(`Sproing: ${title}`)
+      tray?.setToolTip(`Upright: ${title}`)
     }
   }
 }

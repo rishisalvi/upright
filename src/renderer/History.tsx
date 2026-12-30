@@ -89,7 +89,7 @@ export function HistoryPanel({ history, onClose }: { history: Data; onClose: () 
       <p>
         {today
           ? `That is the share of ${duration(today.seconds)} you spent near your upright posture.`
-          : 'Sproing records only while it is watching and you are in view.'}
+          : 'Upright records only while it is watching and you are in view.'}
         {week && ` Over the last 7 days it was ${week.percent}%.`}
       </p>
       <p>There is no right number here. Shifting around during the day matters more than a high score.</p>

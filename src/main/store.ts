@@ -5,11 +5,13 @@ import type { History } from '../shared/history'
 import { EMPTY, type Data } from '../shared/ipc'
 
 const file = (name: string) => path.join(app.getPath('userData'), name)
-const DATA = 'sproing.json'
+const DATA = 'upright.json'
 const HISTORY = 'history.json'
 
-/** Where everything was while the app was called Plumb. */
-const old = (name: string) => path.join(app.getPath('userData'), '../Plumb', name)
+/** What the app was called before, newest first. */
+const OLD_NAMES = ['Sproing', 'Plumb']
+const old = (from: string, name: string) => path.join(app.getPath('userData'), '..', from, name)
+const oldData = (from: string) => old(from, `${from.toLowerCase()}.json`)
 
 /**
  * Brings the calibration along on the first launch under the new name. Chromium's Preferences come too, because
@@ -17,8 +19,11 @@ const old = (name: string) => path.join(app.getPath('userData'), '../Plumb', nam
  */
 export function moveIn() {
   if (existsSync(file('Preferences'))) return
-  for (const [from, to] of [['plumb.json', DATA], [HISTORY, HISTORY], ['Preferences', 'Preferences']] as const) {
-    if (existsSync(old(from))) copyFileSync(old(from), file(to))
+  const from = OLD_NAMES.find((name) => existsSync(oldData(name)))
+  if (!from) return
+  copyFileSync(oldData(from), file(DATA))
+  for (const name of [HISTORY, 'Preferences']) {
+    if (existsSync(old(from, name))) copyFileSync(old(from, name), file(name))
   }
 }
 
@@ -48,5 +53,6 @@ export const saveData = (data: Data) => write(DATA, data)
 export const saveHistory = (history: History) => write(HISTORY, history)
 
 export function deleteAll() {
-  for (const path of [file(DATA), file(HISTORY), old('plumb.json'), old(HISTORY)]) rmSync(path, { force: true })
+  const before = OLD_NAMES.flatMap((name) => [oldData(name), old(name, HISTORY)])
+  for (const path of [file(DATA), file(HISTORY), ...before]) rmSync(path, { force: true })
 }

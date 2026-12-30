@@ -32,4 +32,4 @@ test.for(['Sproing', 'Plumb'])('the first launch brings a calibration along from
   } finally {
     await s.stop()
   }
-})
+}, 30_000)

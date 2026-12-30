@@ -109,9 +109,19 @@ test('a crashed detector comes back by itself', async () => {
 
 test('closing the live view keeps Upright running and notifying', async () => {
   const live = await windowNamed('live')
+  await deliver({ type: 'update', data: { on: true } })
+  await live.getByText('Camera on', { exact: true }).waitFor()
+  // A seat only applies to its own camera, so use the one that is really there.
+  const cameraId = await live.evaluate(
+    () =>
+      new Promise<string>((done) => {
+        window.upright.on('view', (v) => v.camera.id && done(v.camera.id))
+        window.upright.send({ type: 'ready' })
+      })
+  )
   await deliver({
     type: 'update',
-    data: { on: true, profiles: [profile], active: 0, settings: { ...DEFAULT_SETTINGS, delaySec: 0 } }
+    data: { profiles: [{ ...profile, cameraId }], active: 0, settings: { ...DEFAULT_SETTINGS, delaySec: 0 } }
   })
   await live.close()
 
@@ -122,6 +132,30 @@ test('closing the live view keeps Upright running and notifying', async () => {
   await deliver({ type: 'frame', frame: frameIn('too_close', 45) })
   expect(await shown()).toEqual(['Lift your head and let your shoulders drop.', 'Sit back about 15 cm.'])
   await deliver({ type: 'update', data: { on: false } })
+})
+
+test('settings can send a test notification, and a refusal by macOS is reported everywhere', async () => {
+  await deliver({ type: 'open-live' })
+  const live = await windowNamed('live')
+  const popover = await windowNamed('popover')
+  await live.getByRole('button', { name: 'Settings' }).click()
+  await app.evaluate(({ Notification }) => {
+    Notification.prototype.show = function () {
+      this.emit('failed', {}, 'Notifications are not allowed for this application')
+    }
+  })
+  await live.getByRole('button', { name: 'Send a test' }).click()
+  await live.getByText('Notifications are blocked.').waitFor()
+  expect(await popover.getByRole('button', { name: 'Allow them' }).count()).toBe(1)
+
+  await app.evaluate(({ Notification }) => {
+    Notification.prototype.show = function () {
+      this.emit('show', {})
+    }
+  })
+  await live.getByRole('button', { name: 'Send a test' }).click()
+  await live.getByText('Notifications are blocked.').waitFor({ state: 'detached' })
+  await live.close()
 })
 
 test('closing the popover only hides it', async () => {

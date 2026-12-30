@@ -31,7 +31,7 @@ export function drawLandmarks(canvas: HTMLCanvasElement, landmarks: Landmarks | 
     ctx.stroke()
   }
   // Dark under light, so the lines read on any background.
-  for (const [color, thickness] of [['#14261c', 4], ['#ff8a4a', 1.5]] as const) {
+  for (const [color, thickness] of [['#16204a', 4], ['#ff9a4d', 1.5]] as const) {
     ctx.strokeStyle = color
     ctx.lineWidth = thickness
     stroke(landmarks.face, FACE_LINES)

@@ -3,6 +3,7 @@ import type { Reaction, Settings as Values, Trigger } from '../shared/alerts'
 import { STRONG_CM, type Profile } from '../shared/calibration'
 import type { View } from '../shared/ipc'
 import { Field } from './Desk'
+import { NotificationsBlocked } from './parts'
 
 const REACTIONS: [Reaction, string][] = [
   ['off', 'Do nothing'],
@@ -86,6 +87,20 @@ export function Settings({ view, profile, onClose }: { view: View; profile: Prof
         [900, '15 minutes']
       ])}
       {check('Play a sound with notifications', settings.sound, (sound) => set({ sound }))}
+      <div className="row">
+        Check that they reach you
+        <button onClick={() => window.upright.send({ type: 'test-notification' })}>Send a test</button>
+      </div>
+      {view.notificationsFailed ? (
+        <NotificationsBlocked />
+      ) : (
+        <p className="hint">
+          If no test appears, a Focus mode may be on, or macOS may be blocking them.{' '}
+          <button className="plain" onClick={() => window.upright.send({ type: 'notification-settings' })}>
+            Open macOS notification settings
+          </button>
+        </p>
+      )}
 
       <h2>Detection</h2>
       {choice('sensitivity', 'Slouch sensitivity', [

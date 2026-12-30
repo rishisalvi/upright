@@ -10,6 +10,17 @@ export function CameraStatus({ status }: { status: Status }) {
   )
 }
 
+export function NotificationsBlocked() {
+  return (
+    <div className="blocked" role="alert">
+      <p>Notifications are blocked.</p>
+      <button className="primary" onClick={() => window.upright.send({ type: 'notification-settings' })}>
+        Allow them
+      </button>
+    </div>
+  )
+}
+
 export function Distance({ frame, profile }: { frame: Frame | null; profile: Profile | null }) {
   if (!frame) return null
   const { reading, signals } = frame

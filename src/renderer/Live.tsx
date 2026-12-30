@@ -6,9 +6,10 @@ import { Calibrate } from './Calibrate'
 import { closeCamera, openCamera } from './camera'
 import { DeskDiagram, DeskGuide } from './Desk'
 import { HistoryCharts, HistoryPanel } from './History'
+import { Icon } from './Icon'
 import { ModePicker } from './ModeControls'
 import { drawLandmarks } from './overlay'
-import { CameraStatus, Distance } from './parts'
+import { CameraStatus, Distance, NotificationsBlocked } from './parts'
 import { Settings } from './Settings'
 import { SignalList } from './SignalList'
 import { SpringGauge } from './Spring'
@@ -86,7 +87,7 @@ export function Live() {
         )}
       </section>
 
-      {panel === 'status' && <SpringGauge score={score} profile={profile} />}
+      {panel === 'status' && <SpringGauge score={score} good={frame?.reading?.state === 'good'} profile={profile} />}
 
       <section className="panel" data-wide={panel !== 'status'}>
         {calibrating ? (
@@ -116,30 +117,35 @@ export function Live() {
               <Distance frame={frame} profile={profile} />
             </div>
 
-            <div className="actions">
+            <nav className="menu" aria-label="Menu">
               {live && (
                 <button className={profile ? undefined : 'primary'} onClick={() => setPanel('calibrate')}>
+                  <Icon name="calibrate" />
                   {profile ? 'Recalibrate' : 'Calibrate'}
                 </button>
               )}
-              {seat && <button onClick={() => setPanel('desk')}>Desk setup</button>}
+              {seat && (
+                <button onClick={() => setPanel('desk')}>
+                  <Icon name="desk" />
+                  Desk setup
+                </button>
+              )}
               <button
                 onClick={() => {
                   window.upright.send({ type: 'ready' }) // for totals up to this moment
                   setPanel('history')
                 }}
               >
+                <Icon name="history" />
                 History
               </button>
-              <button onClick={() => setPanel('settings')}>Settings</button>
-            </div>
+              <button onClick={() => setPanel('settings')}>
+                <Icon name="settings" />
+                Settings
+              </button>
+            </nav>
 
-            {view.notificationsFailed && (
-              <p className="hint" role="alert">
-                macOS did not show Upright's last notification. Check System Settings, Notifications. The menu bar icon
-                still changes.
-              </p>
-            )}
+            {view.notificationsFailed && <NotificationsBlocked />}
 
             {frame && (
               <details>

@@ -6,18 +6,19 @@ HERE = Path(__file__).parent
 HEAD = ["....######....", "...########...", "..###.##.###..", "..###.##.###..", "...########..."]
 HOLLOW = ["....######....", "...#......#...", "..#........#..", "..#.##..##.#..", "...########..."]
 TALL = [".......##.....", "...########...", ".....##.......", "...########...", ".......##.....", "...########...", ".....##.......", "...########...", "..##########.."]
-SQUASHED = ["...########...", "..............", "...########...", "..............", "..##########.."]
+# Bigger and flatter than the others, so that it stands out.
+SQUASHED = [
+    "....########....", "..############..", ".##############.", ".###..####..###.", ".###..####..###.", ".##############.",
+    "..############..", "................", ".##############.", "................", "################",
+]
 
 
-def icon(name, color, rows, slash=False, bar=False):
+def icon(name, color, rows, slash=False):
     im = Image.new("RGBA", (18, 18))
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == "#":
-                im.putpixel((x + 2, y + 17 - len(rows)), color)
-    if bar:  # the height the head has sunk below
-        for x in (1, 2, 3, 14, 15, 16):
-            im.putpixel((x, 3), color)
+                im.putpixel((x + (18 - len(row)) // 2, y + 17 - len(rows)), color)
     if slash:
         for x in range(1, 17):
             for d in (-2, -1, 0, 1, 2):
@@ -27,8 +28,8 @@ def icon(name, color, rows, slash=False, bar=False):
     im.resize((36, 36), Image.NEAREST).save(HERE / f"{name}@2x.png")
 
 
-BLACK, ORANGE = (0, 0, 0, 255), (240, 98, 20, 255)
+BLACK, ORANGE = (0, 0, 0, 255), (255, 122, 40, 255)
 icon("onTemplate", BLACK, HEAD + TALL)
 icon("offTemplate", BLACK, HOLLOW + TALL)
 icon("problemTemplate", BLACK, HEAD + TALL, slash=True)
-icon("alert", ORANGE, HEAD + SQUASHED, bar=True)
+icon("alert", ORANGE, SQUASHED)

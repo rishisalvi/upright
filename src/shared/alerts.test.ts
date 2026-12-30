@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { Alerter, DEFAULT_SETTINGS, MoveReminder, type Settings } from './alerts'
+import { Alerter, DEFAULT_SETTINGS, MoveReminder, showsBadPosture, type Settings } from './alerts'
 import type { State } from './tracker'
 
 /** Plays states at 3 fps and returns the seconds at which it notified. */
@@ -104,4 +104,12 @@ describe('movement reminder', () => {
   test('can be turned off', () => {
     expect(sit([[true, 65]], 0)).toEqual([])
   })
+})
+
+test('the icon turns orange for bad posture unless that trigger is off', () => {
+  const orange = (state: State | undefined, slouching: 'off' | 'nudge' = 'nudge') =>
+    showsBadPosture(state, { ...DEFAULT_SETTINGS, reactions: { slouching, too_close: 'notify' } })
+  expect([orange('slouching'), orange('too_close')]).toEqual([true, true])
+  expect([orange('good'), orange('away'), orange('low_confidence'), orange(undefined)]).toEqual([false, false, false, false])
+  expect(orange('slouching', 'off')).toBe(false)
 })

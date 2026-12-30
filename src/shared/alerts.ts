@@ -46,11 +46,15 @@ const GAP_MS = 5000
 const ESCALATE_MS = 30_000
 
 export interface Outcome {
-  /** The trigger to show in the tray. */
+  /** What has lasted long enough to count. */
   nudge: Trigger | null
   /** Set only on the frame that should act. */
   act: 'notify' | 'lock' | null
 }
+
+/** Whether the menu bar icon turns orange. It does so at once, because unlike a notification it interrupts nobody. */
+export const showsBadPosture = (state: State | undefined, { reactions }: Settings) =>
+  (state === 'slouching' || state === 'too_close') && reactions[state] !== 'off'
 
 /** Decides when bad posture has lasted long enough to react. Times are in ms. */
 export class Alerter {

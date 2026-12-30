@@ -5,14 +5,15 @@ const HEAD = [
   '...######...',
   '.##wwoooo##.',
   '.#wwoooooo#.',
-  '#wooooooooo#',
+  '#wo#oooo#oo#',
   '#oo#oooo#oo#',
-  '#oo#oooo#oo#',
+  '#oooooooooo#',
   '#oooo##oooo#',
   '.#oooooooo#.',
   '.##########.'
 ]
-const ASLEEP = HEAD.with(4, '#oooooooooo#').with(5, '#o###oo###o#')
+const HAPPY = HEAD.with(6, '#soo#oo#oos#').with(7, '.#ooo##ooo#.')
+const ASLEEP = HEAD.with(3, '#wooooooooo#').with(4, '#o###oo###o#')
 const COIL = ['#wwooooooss#', '.##########.']
 const FEET = ['#wwooooooss#', '############', '.##......##.']
 const MAX_GAP = 5
@@ -31,9 +32,9 @@ const space = (open: number) =>
     return `${'.'.repeat(x)}#ss#`.padEnd(WIDTH, '.')
   })
 
-function sprite(score: number, coils: number, asleep: boolean) {
+function sprite(head: string[], score: number, coils: number) {
   const gap = gaps(score, coils)
-  const rows = [...(asleep ? ASLEEP : HEAD)]
+  const rows = [...head]
   for (let i = 0; i < coils; i++) {
     const open = Math.floor((gap * (i + 1)) / coils) - Math.floor((gap * i) / coils)
     rows.push(...space(open), ...COIL)
@@ -41,7 +42,7 @@ function sprite(score: number, coils: number, asleep: boolean) {
   return [...rows, ...FEET]
 }
 
-function Pixels({ rows, x, y }: { rows: string[]; x: number; y: number }) {
+export function Pixels({ rows, x, y }: { rows: string[]; x: number; y: number }) {
   const path = (color: string) =>
     rows
       .flatMap((row, r) =>
@@ -58,13 +59,26 @@ function Pixels({ rows, x, y }: { rows: string[]; x: number; y: number }) {
   )
 }
 
+interface Props {
+  score: number | null
+  /** Sitting well earns a smile. Slouching never earns a frown. */
+  good: boolean
+}
+const face = ({ score, good }: Props) => (score === null ? ASLEEP : good ? HAPPY : HEAD)
+
+/** Covers the upper half of both eyes for a moment. */
+const Blink = ({ x, y }: { x: number; y: number }) => (
+  <path className="blink" d={`M${x + 3} ${y + 3}h1v1h-1zM${x + 8} ${y + 3}h1v1h-1z`} />
+)
+
 /** The mascot alone. Nothing about it scolds: it squashes, stretches and sleeps. */
-export function Spring({ score }: { score: number | null }) {
+export function Spring(props: Props) {
   const tall = height(0, 3)
-  const rows = sprite(score ?? 45, 3, score === null)
+  const rows = sprite(face(props), props.score ?? 45, 3)
   return (
     <svg className="spring" viewBox={`0 0 ${WIDTH} ${tall}`} aria-hidden="true">
       <Pixels rows={rows} x={0} y={tall - rows.length} />
+      {props.score !== null && <Blink x={0} y={tall - rows.length} />}
     </svg>
   )
 }
@@ -73,8 +87,9 @@ const COILS = 7
 const FLOOR = 73
 
 /** The mascot as a gauge: its head sinks past the mark when you slouch. */
-export function SpringGauge({ score, profile }: { score: number | null; profile: Profile | null }) {
-  const rows = sprite(score ?? 45, COILS, score === null)
+export function SpringGauge({ profile, ...props }: Props & { profile: Profile | null }) {
+  const { score } = props
+  const rows = sprite(face(props), score ?? 45, COILS)
   const mark = (name: string, at: number) => {
     const y = FLOOR - height(at, COILS)
     return (
@@ -102,9 +117,10 @@ export function SpringGauge({ score, profile }: { score: number | null; profile:
       <svg viewBox="0 0 20 74">
         {profile && mark('Upright', 0)}
         {profile && mark('Slouch', profile.slouchEnter)}
-        <Pixels rows={rows} x={7.5} y={FLOOR - rows.length} />
+        <Pixels rows={rows} x={7} y={FLOOR - rows.length} />
+        {score !== null && <Blink x={7} y={FLOOR - rows.length} />}
         {score !== null && (
-          <text className="score" x="13.5" y="7.5" textAnchor="middle">
+          <text className="score" x="13" y="7.5" textAnchor="middle">
             {Math.round(score)}
           </text>
         )}

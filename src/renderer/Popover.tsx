@@ -3,7 +3,7 @@ import { isPaused, seats } from '../shared/ipc'
 import { tune } from '../shared/modes'
 import { describe } from '../shared/text'
 import { ModePicker, PauseButton, SnoozePicker } from './ModeControls'
-import { CameraStatus, Distance } from './parts'
+import { CameraStatus, Distance, NotificationsBlocked } from './parts'
 import { Spring } from './Spring'
 import { useUpright } from './useUpright'
 
@@ -22,7 +22,7 @@ export function Popover() {
   return (
     <main className="popover">
       <div className="lcd readout">
-        <Spring score={frame?.reading?.score ?? null} />
+        <Spring score={frame?.reading?.score ?? null} good={frame?.reading?.state === 'good'} />
         <div>
           <header>
             <h1>{title}</h1>
@@ -34,6 +34,7 @@ export function Popover() {
       <CameraStatus status={camera.status} />
       <ModePicker data={data} />
       {!isPaused(data) && <SnoozePicker />}
+      {view.notificationsFailed && <NotificationsBlocked />}
       <div className="actions">
         <PauseButton data={data} primary />
         <button onClick={() => window.upright.send({ type: 'open-live' })}>Open Upright</button>

@@ -85,6 +85,9 @@ export type ToMain =
   | { type: 'calibrating'; value: boolean }
   | { type: 'launch-at-login'; value: boolean }
   | { type: 'open-live' }
+  | { type: 'test-notification' }
+  /** Opens this app's page in System Settings. */
+  | { type: 'notification-settings' }
   | { type: 'close-popover' }
   | { type: 'quit' }
   | { type: 'camera'; camera: Camera }

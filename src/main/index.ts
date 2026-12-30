@@ -8,11 +8,12 @@ import {
   powerMonitor,
   protocol,
   session,
+  shell,
   systemPreferences
 } from 'electron'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Alerter, MoveReminder, type Trigger } from '../shared/alerts'
+import { Alerter, MoveReminder, showsBadPosture } from '../shared/alerts'
 import { prune, record } from '../shared/history'
 import { EMPTY, seats, togglePause, type Camera, type Frame, type FromMain, type ToMain, type View } from '../shared/ipc'
 import { Lock, type Release } from '../shared/lock'
@@ -26,6 +27,7 @@ import { startWatchdog } from './watchdog'
 
 const ROOT = path.join(import.meta.dirname, '../renderer')
 const ORIGIN = 'app://bundle/'
+const ALERT_MS = 8000
 const LOCAL = /^(app|blob|data|devtools|file):/
 
 // Tests run on Chromium's fake camera. They must not ask for the real one or interrupt the user.
@@ -101,7 +103,6 @@ function start() {
   const queue = new Map<'alert' | 'move', { title: string; body: string }>()
   let camera: Camera = { status: 'off', id: null, devices: [] }
   let frame: Frame | null = null
-  let nudge: Trigger | null = null
   let calibrating = false
   let asleep = false
   let screenLocked = false
@@ -116,7 +117,7 @@ function start() {
   const tray = createTray(
     () => openWindow('popover', {
       width: 340,
-      height: 400,
+      height: 420,
       frame: false,
       resizable: false,
       minimizable: false,
@@ -146,8 +147,9 @@ function start() {
 
   function refreshTray() {
     const { status } = camera
+    const bad = !calibrating && showsBadPosture(frame?.reading?.state, rules())
     const icon: TrayIcon =
-      status === 'off' ? 'off' : status !== 'on' && status !== 'starting' ? 'problem' : nudge ? 'alert' : 'on'
+      status === 'off' ? 'off' : status !== 'on' && status !== 'starting' ? 'problem' : bad ? 'alert' : 'on'
     tray.show(icon, describe(status, frame, currentProfile(), data.snoozeUntil).title)
   }
 
@@ -190,7 +192,6 @@ function start() {
     stop()
     console.log('Unlocked:', why)
     alerter.settle(Date.now())
-    nudge = null
     if (!TESTING) {
       if (live) app.setActivationPolicy('regular')
       else app.hide() // hands focus back to the app that had it
@@ -316,10 +317,11 @@ function start() {
   }
 
   function clearAlert() {
-    nudge = null
     queue.delete('alert')
-    alert?.close()
+    // Left up for a while: sitting up straight away should not snatch it from under your eyes.
+    const old = alert
     alert = null
+    if (old) setTimeout(() => old.close(), ALERT_MS)
   }
 
   function onFrame(next: Frame) {
@@ -340,8 +342,7 @@ function start() {
         sendLock()
       } else {
         const out = alerter.push(at, reading.state, settings)
-        if (out.nudge) nudge = out.nudge
-        else clearAlert()
+        if (!out.nudge) clearAlert()
         if (out.act === 'notify') deliver('alert', alertText(out.nudge!, reading, profile))
         if (out.act === 'lock') lockScreen()
       }
@@ -411,6 +412,13 @@ function start() {
       case 'open-live':
         tray.popover.hide()
         return openLive()
+      case 'test-notification':
+        notify({ title: 'Notifications work', body: 'This is how Upright will tell you to sit up.' })
+        return
+      case 'notification-settings':
+        if (TESTING) return
+        void shell.openExternal('x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=com.upright.app')
+        return
       case 'close-popover':
         return tray.popover.hide()
       case 'quit':
